@@ -1,2062 +1,1109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-layout="tablet">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#26374b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%223%22 fill=%22%2326374b%22/%3E%3Cpath d=%22M3 13h4l2-6 4 12 2-6h6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.8%22/%3E%3C/svg%3E">
-<title>Drive playback · Jetronic Reader</title>
-<style>:root{
-  --bg:#e8eaed; --panel:#ffffff; --head:#f4f5f7; --line:#c5cad1; --line2:#dde1e6;
-  --text:#1d232b; --muted:#5d6672; --faint:#8a929c;
-  --accent:#1f4e85; --accent-d:#173c66; --accent-l:#e3ecf6; --title:#26374b;
-  --ok:#2e7d32; --warn:#b26a00; --warn-l:#fdf0d9; --bad:#c62828; --bad-l:#fbe3e3;
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%2326374b'/%3E%3Cpath d='M3 13h4l2-6 4 12 2-6h6' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<title>Drive playback · Jetronic Reader Pro</title>
+<script>(function(){try{var w=innerWidth,h=innerHeight,n=Math.min(w,h),f=window.matchMedia&&matchMedia("(pointer:fine)").matches;document.documentElement.setAttribute("data-layout",w<720?"phone":n>=600?"tablet":(f&&h>=460?"tablet":"phone"));}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#e8eaed;--panel:#fff;--head:#f4f5f7;--line:#c5cad1;--line2:#dde1e6;--text:#1d232b;--muted:#5d6672;--faint:#8a929c;
+  --accent:#1f4e85;--accent-d:#173c66;--accent-t:#fff;--title:#26374b;--tbtx:#fff;--tbsub:#b8c4d3;--tbline:rgba(255,255,255,.24);--tbon:#8fb4e0;
+  --ok:#2e7d32;--ok-l:#e5f1e6;--ok-b:#9cc9a0;--warn:#b26a00;--warn-d:#e09a00;--warn-l:#fdf0d9;--warn-b:#e6c48a;--bad:#c62828;--bad-l:#fbe3e3;--bad-b:#e5a5a5;--off:#c3c8ce;
+  --ro:#fbfbfc;--num:var(--text);--sel:#e3ecf6;--font:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-html,body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
-.num,td.v,td.m{font-variant-numeric:tabular-nums}
-button,input,select{font:inherit;color:inherit}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
-button:disabled{cursor:default}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 [hidden]{display:none!important}
-svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.titlebar{height:34px;background:var(--title);color:#fff;display:flex;align-items:center;padding:0 10px 0 12px;gap:10px;flex:none}
-.titlebar .appico{width:18px;height:18px;border:1.5px solid #c9d4e2;border-radius:2px;display:grid;place-items:center;flex:none}
-.titlebar .appico svg{width:12px;height:12px;stroke:#fff;stroke-width:1.8;fill:none}
-.titlebar .name{font-weight:600;white-space:nowrap}
-.titlebar .doc{color:#b8c4d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.titlebar .sp{flex:1}
-.exnote{font-size:11px;color:#7a4a00;border:1px solid #e6c48a;background:#fff3dc;padding:1px 6px;border-radius:2px;font-weight:600}
-.toolbar{height:40px;background:#f7f8f9;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
-.tb{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid transparent;border-radius:3px;font-size:13px;color:var(--text);white-space:nowrap;text-decoration:none;background:none}
-.tb:hover:not(:disabled){border-color:var(--line)}
-.tb.on{background:var(--accent-l);border-color:#9db4d0}
-.tb.bordered{border-color:var(--line);background:#fff}
-.tb.primary,.tb.primary:hover:not(:disabled),.tb.play,.tb.play:hover:not(:disabled){background:var(--accent);border-color:var(--accent-d);color:#fff}
-.tb:disabled{color:var(--faint)}
-.tb.play:disabled{background:#8ea6c2;border-color:#8ea6c2;color:#fff}
-.tsep{width:1px;height:22px;background:var(--line);margin:0 6px;flex:none}
-.tsp{flex:1}
-.msgbar{padding:7px 12px;font-size:12.5px;border-bottom:1px solid var(--line);flex:none;line-height:1.5}
-.msgbar.info{background:#f4f7fb;color:var(--text);border-color:#c9d6e6}
-.msgbar.bad{background:var(--bad-l);color:#7c1717;border:1px solid #e5b9b9}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:min(640px,calc(100vw - 24px));border-radius:3px;box-shadow:0 3px 14px rgba(0,0,0,.15);z-index:30}
-body:not(.loaded) .tabs{display:none}
-.tabs{display:flex;padding:6px 8px 0;background:var(--bg);border-bottom:1px solid var(--line);flex:none}
-.tab{padding:6px 16px;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;color:var(--muted);margin-bottom:-1px}
-.tab:hover{color:var(--text)}
-.tab.on{background:var(--panel);border-color:var(--line);color:var(--text);font-weight:600}
-.statusbar{height:24px;background:#f1f2f4;border-top:1px solid var(--line);display:flex;align-items:stretch;font-size:12px;color:var(--muted);flex:none;overflow:hidden}
-.statusbar>div{display:flex;align-items:center;gap:6px;padding:0 12px;border-right:1px solid var(--line2);white-space:nowrap}
-.statusbar>div.sp{flex:1;border-right:0}
-.statusbar b{color:var(--text);font-weight:600}
-.led{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:#c3c8ce}
-.led.ok{background:var(--ok)}.led.warn{background:#e09a00}.led.bad{background:var(--bad)}.led.info{background:var(--accent)}
-.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.st.ok{color:var(--text)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
-.n,.none{color:var(--faint);font-weight:400}
-
-.work{flex:1;min-height:0;padding:8px;display:flex;flex-direction:column;overflow:auto}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.ph{min-height:28px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--head);border-bottom:1px solid var(--line2);font-size:12.5px;font-weight:600}
-.ph .sub{font-weight:400;color:var(--muted)}
-.ph .sp{flex:1}
-.lnk{font-weight:400;color:var(--accent);font-size:12.5px;display:inline-flex;align-items:center;gap:2px}
-.lnk:hover{text-decoration:underline}
-.lnk .i{width:14px;height:14px}
-.pb{padding:8px 10px;min-height:0}
-.scroll{overflow:auto;flex:1;min-height:0}
-table.grid{width:100%;border-collapse:collapse;font-size:12.5px}
-table.grid th{font-weight:600;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);background:#fafbfc;white-space:nowrap;font-size:12px;position:sticky;top:0}
-table.grid td{padding:4px 8px;border-bottom:1px solid #eceef1;white-space:nowrap}
-table.grid.tight td{padding:3px 8px}
-table.grid td.v,table.grid th.r{text-align:right}
-table.grid td.v{font-weight:600}
-table.grid td.v.warn{color:var(--warn)}table.grid td.v.bad{color:var(--bad)}
-table.grid td.u{color:var(--muted);width:1%;padding-left:2px}
-table.grid td.m{color:var(--muted);text-align:right}
-table.grid td.m.l{text-align:left}
-table.grid td.wrap{white-space:normal}
-table.grid tr.sel-row{cursor:pointer}
-table.grid tr.sel-row:hover td{background:#f4f7fb}
-table.grid tr.pick td{background:var(--accent-l)}
-.sw{display:inline-block;width:10px;height:10px;border:1px solid rgba(0,0,0,.25);margin-right:6px;vertical-align:-1px}
-
-/* welcome */
-#welcome{flex:1;display:grid;place-items:center}
-.welcome{width:min(560px,100%)}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+.sp{flex:1}
+.top{flex:none;background:var(--title);color:var(--tbtx);display:flex;align-items:center;gap:8px;padding:calc(0px + var(--sat)) 10px 0 12px;height:calc(48px + var(--sat));min-width:0}
+.logo{width:22px;height:22px;border:1.6px solid #c9d4e2;border-radius:3px;display:grid;place-items:center;flex:none}
+.logo svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.8}
+.name{font-weight:700;font-size:17px;white-space:nowrap}
+.name em{font-style:normal;color:var(--tbon);margin-left:5px}
+.doc{color:var(--tbsub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}
+.tabs{display:flex;gap:2px;margin-left:8px;align-self:stretch}
+.tabs button{color:var(--tbsub);padding:0 13px;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent;font-size:14px;font-weight:500;white-space:nowrap}
+.tabs button.on{color:var(--tbtx);border-bottom-color:var(--tbon);font-weight:600}
+.badge{background:#d98e04;color:#fff;border-radius:9px;font-size:11px;font-weight:700;padding:0 6px;line-height:17px}
+.badge.bad{background:#c62828}
+.top .btn{height:32px;background:transparent;color:var(--tbtx);border:1px solid var(--tbline)}
+.top .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{height:32px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.strip{flex:none;display:none;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px;min-width:0}
+body.loaded #pb-strip{display:flex}
+body.example #ex-strip{display:flex;background:var(--warn-l);border-color:var(--warn-b)}
+#pb-strip{background:var(--sel)}
+.demo-tag{background:var(--accent);color:#fff;font-weight:800;letter-spacing:1.5px;border-radius:3px;padding:2px 8px;font-size:12px;flex:none}
+#ex-strip .demo-tag{background:#d98e04}
+.pb-time{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+#pb-pos{flex:1;min-width:70px;accent-color:var(--accent)}
+#pb-speed{height:30px;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:0 4px}
+#pb-play svg{width:13px;height:13px;fill:currentColor;stroke:none}
+.cyl-l{color:var(--muted);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel);flex:none}
+.seg button{padding:0 10px;height:28px;font-size:12.5px;border-left:1px solid var(--line);color:var(--muted);font-weight:600}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--accent);color:#fff}
+.msg{display:flex;background:var(--bad-l);border-color:var(--bad-b);color:#7c1717}
+.x{width:30px;height:30px;font-size:22px;line-height:1;color:var(--muted)}
+#welcome{flex:1;display:grid;place-items:center;padding:18px;overflow:auto}
+body.loaded #welcome{display:none}
+.welcome{width:min(580px,100%)}
 .welcome .pb{padding:14px 16px;line-height:1.55}
-.welcome p+p{margin-top:6px}
-.welcome .muted{color:var(--muted);font-size:12.5px}
-.welcome .acts{display:flex;gap:8px;margin-top:14px}
+.welcome p+p{margin-top:8px}
+.muted{color:var(--muted)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .welcome.over{outline:2px dashed var(--accent);outline-offset:3px}
-#drop-overlay{position:fixed;inset:0;background:rgba(31,78,133,.12);z-index:40;display:grid;place-items:center;pointer-events:none}
-#drop-overlay>div{background:#fff;border:2px dashed var(--accent);padding:18px 26px;font-size:15px;font-weight:600;color:var(--accent-d);border-radius:3px}
-
-/* workspace */
-#workspace{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.props{display:flex;background:#fff;border:1px solid var(--line);border-radius:3px;flex:none;overflow:hidden}
-.props>div{padding:6px 14px;border-right:1px solid var(--line2);font-size:12px;color:var(--muted);white-space:nowrap}
-.props>div b{display:flex;align-items:center;gap:5px;color:var(--text);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.props>div.sp{flex:1;border:0}
-.view{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-
-/* summary */
-.ov{flex:none}
-.ov .pb{padding:6px 10px 6px}
-.leg{display:flex;gap:12px;font-size:11.5px;color:var(--muted);align-items:center;font-weight:400;flex-wrap:wrap}
-.leg i{display:inline-block;width:12px;height:10px;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:4px}
-.lanes{display:grid;grid-template-columns:120px minmax(0,1fr);row-gap:4px;align-items:center;user-select:none;-webkit-user-select:none}
-.lanes .ln{font-size:12px;color:var(--muted);text-align:right;padding-right:10px;line-height:1.25}
-.lanes .ln small{display:block;font-size:11px}
-.lanes .cv{position:relative;cursor:pointer;touch-action:none}
-.lanes canvas{display:block}
-.segbar{position:relative;height:30px;border:1px solid #9aa2ac;cursor:pointer;touch-action:none;overflow:hidden}
-.seg{position:absolute;top:0;bottom:0;border-right:1px solid #fff;font-size:11.5px;padding:0 6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
-.seg.pick{outline:2px solid #1d232b;outline-offset:-2px;z-index:2}
-.codebar{position:relative;height:18px;background:#fafbfc;border:1px solid var(--line2);cursor:pointer;touch-action:none}
-.codebar span{position:absolute;top:2px;bottom:2px;font-size:10.5px;padding-left:4px;overflow:hidden;white-space:nowrap;line-height:12px}
-.codebar span.warn{background:#f2c063;border:1px solid #c98a12;color:#4a2f00}
-.codebar span.bad{background:#eba3a3;border:1px solid #b23a3a;color:#5a0d0d}
-.cur{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px solid #c62828;z-index:3;pointer-events:none}
-.flags{position:relative;height:18px}
-.flags span{position:absolute;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:3px;border-left:1px solid #5d6672;padding-left:3px;height:16px;cursor:pointer}
-.flags span .i{width:12px;height:12px}
-.flags span:hover{color:var(--accent)}
-.axis{position:relative;height:14px;font-size:11px;color:var(--muted)}
-.axis span{position:absolute;transform:translateX(-50%)}
-.axis span:first-child{transform:none}
-.axis span:last-child:not(:first-child){transform:translateX(-100%)}
-.lowsplit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 590px;gap:8px}
-.secs{min-height:180px}
-.sdetail .pb{display:flex;flex-direction:column;gap:7px;overflow:auto}
-.sdetail h3{font-size:15px;font-weight:600;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sdetail h3 small{font-size:12px;font-weight:400;color:var(--muted)}
-.sdetail p{font-size:13px;line-height:1.5;color:#2c333c}
-.kv2w{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.kv2{font-size:12.5px;width:100%;border-collapse:collapse}
-.kv2 td{padding:3px 0;border-bottom:1px solid #eceef1}
-.kv2 td.v{text-align:right;font-weight:600}
-.dials4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line2);padding-top:8px}
-.dialbox{display:flex;flex-direction:column;align-items:center;gap:4px}
-.dialbox .face{width:100%;max-width:150px}
-.dialbox.small .face{max-width:96px}
-.dialbox .face svg{display:block;width:100%;height:auto}
-.dialbox .dl{font-size:11.5px;color:var(--muted)}
-.needle{transition:transform .12s linear}
-.ro-box{display:flex;align-items:baseline;justify-content:center;gap:4px;border:1px solid var(--line);background:#fbfbfc;border-radius:2px;padding:1px 10px;min-width:110px}
-.ro-box b{font-size:19px;font-weight:600}
-.small .ro-box{min-width:92px}.small .ro-box b{font-size:15px}
-.ro-box span{color:var(--muted);font-size:12px}
-.ro-box.warn{border-color:#e0b25e;background:var(--warn-l)}
-.foot{font-size:11.5px;color:var(--muted)}
-
-/* replay */
-.rtop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 400px;gap:8px;flex:none}
-.rtop .dial .pb{padding:6px}
-.pvals table td{padding:3px 8px}
-.rlow{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:8px}
-.signals{min-height:300px}
-#charts{flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 8px 4px;overflow:hidden}
-.lane{display:flex;flex-direction:column;min-height:0}
-.lane-plot{flex:1;min-height:30px;position:relative}
-.lane-plot canvas{display:block;position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center;height:18px;padding-left:64px;flex:none}
-.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
-.legend i.d{border-top-style:dashed}
-.legend i.b{width:12px;height:10px;border:1px solid #e0b25e;background:rgba(224,154,0,.18);vertical-align:-1px}
-.legend .nodata{color:var(--faint)}
-.ev td{vertical-align:top}
-.ev td.ic{width:1%;padding-right:0;padding-top:6px}
-.ev td.ic .i{width:13px;height:13px;color:var(--muted)}
-.ev .k{font-weight:600}
-.ev .d{color:var(--muted);font-size:11.5px}
-.ev td.empty{color:var(--muted);padding:12px}
-
-/* transport */
-.transport{height:44px;flex:none;background:#f7f8f9;border-top:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 10px}
-.transport .tb{height:30px;padding:0 8px}
-.transport .play{padding:0 14px;min-width:84px;justify-content:center}
-.pos{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:2px;padding:4px 10px;margin:0 8px;white-space:nowrap}
-.pos b{font-weight:600}
-#timeline{flex:1;height:32px;min-width:120px;margin:0 10px;position:relative;cursor:pointer;touch-action:none;user-select:none}
-#timeline canvas{display:block}
-.lbl{font-size:12px;color:var(--muted)}
-.sel{height:26px;border:1px solid var(--line);border-radius:3px;background:#fff;padding:0 4px;font-size:12.5px;margin-left:4px}
-.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
-.chk input{accent-color:var(--accent);width:14px;height:14px}
-
-@media (max-width:1300px){
-  .lowsplit{grid-template-columns:minmax(0,1fr) 470px}
-  .rtop{grid-template-columns:repeat(4,minmax(0,1fr)) 320px}
-  .props>div{padding:6px 10px}
-}
-@media (max-width:899px){
-  body{height:auto;min-height:100vh;overflow:auto}
-  .work{overflow:visible}
-  .titlebar .doc,.toolbar .tb span,.tsep{display:none}
-  .props{flex-wrap:wrap}
-  .props>div{flex:1 1 40%}
-  .lowsplit,.rlow{grid-template-columns:minmax(0,1fr)}
-  .rtop{grid-template-columns:1fr 1fr}
-  .rtop .pvals{grid-column:1/-1}
-  .signals{height:620px}
-  .evp{max-height:360px}
-  .lanes{grid-template-columns:76px minmax(0,1fr)}
-  .lanes .ln small{display:none}
-  .secs .scroll{overflow-x:auto}
-  .dials4{grid-template-columns:1fr 1fr}
-  .transport{flex-wrap:wrap;height:auto;padding:6px 8px;position:sticky;bottom:0}
-  #timeline{order:9;flex:1 1 100%;margin:4px 0 0}
-  .chk,.transport .lbl{display:none}
-}
+.pager{flex:1;min-height:0;overflow:hidden;position:relative}
+body:not(.loaded) .pager,body:not(.loaded) .dots,body:not(.loaded) #tabs,body:not(.loaded) #cyl-wrap{display:none!important}
+.track{display:flex;height:100%;width:100%;transition:transform .28s ease}
+.page{flex:0 0 100%;width:100%;height:100%;min-width:0;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:10px}
+.dots{flex:none;height:calc(28px + var(--sab));padding-bottom:var(--sab);display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:var(--panel)}
+.dots .di{display:flex;gap:8px;align-items:center}
+.dots .di i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block;cursor:pointer}
+.dots .di i.on{background:var(--accent);width:18px;border-radius:4px}
+.dots .dl,.dots .dr{min-width:96px;color:var(--muted);font-size:12px;height:28px;font-weight:600}
+.dots .dl{text-align:right}.dots .dr{text-align:left}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{min-height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--head);border-bottom:1px solid var(--line2);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.sub{font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.lnk{color:var(--accent);font-weight:500;font-size:12.5px}
+.lg{display:flex;gap:10px;font-weight:400;font-size:12px;color:var(--muted);overflow:hidden}
+.lg i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:3px;border-radius:1px}
+#pg-charts{flex-direction:row}
+.ch-col{flex:1.55;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.ch-tools{display:flex;align-items:center;gap:8px;flex:none}
+.ch-note{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chp{flex:1 0 108px;min-height:108px}
+.cv{flex:1;min-height:0;position:relative}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cv .miss{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:13px;pointer-events:none;text-align:center;padding:8px}
+.cv .miss:empty{display:none}
+.mv{flex:1;min-width:280px;max-width:540px}
+.mv-body{overflow:auto;flex:1}
+table.grid{width:100%;border-collapse:collapse;font-size:13px}
+table.grid th{font-weight:600;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+table.grid td{padding:5px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.grid .n{text-align:right;font-variant-numeric:tabular-nums}
+table.grid td.n b{font-weight:600}
+table.grid tr.grp td{background:var(--head);font-weight:600;color:var(--muted);font-size:12px;padding:4px 8px;position:static}
+table.grid .u{color:var(--muted);font-size:12px;padding-left:2px}
+table.grid tr.grp .sub{font-weight:400;margin-left:6px;font-size:11.5px}
+.led{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--off)}
+.led.ok{background:var(--ok)}.led.warn{background:var(--warn-d)}.led.bad{background:var(--bad)}.led.info{background:var(--accent)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.ggrid{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.gcard .pb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-height:0}
+.gcard .ph{min-height:26px;font-size:12px}
+.gcard .face{position:relative;flex:1;min-height:0;width:100%;container-type:size}
+.gcard .face svg{display:block;width:100%;height:100%}
+.nd,.nd2{transition:transform .12s linear}
+.gcard .ro{position:absolute;left:50%;top:calc(50% + min(100cqw,100cqh)*.34);transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.22em;pointer-events:none;white-space:nowrap;font-size:calc(min(100cqw,100cqh)*.12);line-height:1}
+.gcard .ro b{font-size:1em;font-weight:600;font-variant-numeric:tabular-nums}
+.gcard .ro u{text-decoration:none;color:var(--muted);font-size:.5em}
+.fstrip{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:8px 12px;font-size:13.5px;text-align:left;width:100%;min-height:40px}
+.fstrip.warn{border-color:var(--warn-b);background:var(--warn-l)}
+.fstrip.bad{border-color:var(--bad-b);background:var(--bad-l)}
+.fstrip.ok{border-color:var(--ok-b);background:var(--ok-l)}
+.fstrip .ft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fstrip .go{margin-left:auto;color:var(--accent);font-weight:600;white-space:nowrap}
+.wempty{flex:1;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed var(--line);border-radius:4px;padding:16px;color:var(--muted);background:var(--panel)}
+.wempty b{font-size:16px;color:var(--text);font-weight:600}
+.wsum{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:8px;margin-top:6px}
+.vb{border:1px solid var(--line);background:var(--head);border-radius:3px;padding:4px 8px;line-height:1.2;min-width:0;text-align:left}
+.vb s{text-decoration:none;display:block;font-size:10.5px;color:var(--muted)}
+.vb b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.vb b u{text-decoration:none;font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+.vb.ok{border-color:var(--ok-b);background:var(--ok-l)}.vb.warn{border-color:var(--warn-b);background:var(--warn-l)}.vb.bad{border-color:var(--bad-b);background:var(--bad-l)}
+.trp{flex:none;height:168px}
+#pg-codes{flex-direction:row}
+.cd-col,.cd-side{min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.cd-col{flex:1.25}.cd-side{flex:1}
+.sec-h{display:flex;align-items:center;gap:8px;font-weight:600;padding:2px 2px 0}
+.codes{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cd{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:8px 10px;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%}
+.cd .id{font-weight:700;font-size:14px;min-width:52px;display:flex;align-items:center;gap:6px}
+.cd .t{font-weight:600;display:block}.cd .xx{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.cd .s{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted);padding-left:6px}
+.cd.warn{border-color:var(--warn-b);background:var(--warn-l)}.cd.bad{border-color:var(--bad-b);background:var(--bad-l)}
+.cd.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.tag{font-size:11px;font-weight:700;border-radius:3px;padding:1px 6px;white-space:nowrap}
+.tag.warn{background:var(--warn-d);color:#3d2700}.tag.bad{background:var(--bad);color:#fff}.tag.seen{background:var(--head);color:var(--muted);border:1px solid var(--line)}
+.det{padding:12px 14px;line-height:1.5;font-size:13.5px;display:flex;flex-direction:column;gap:10px}
+.det h2{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.det h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:2px}
+.chk-note{padding:8px 10px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line2)}
+#checks tr{cursor:pointer}
+#checks tr.pick td{background:var(--sel)}
+#drop{position:fixed;inset:0;background:rgba(31,78,133,.12);z-index:40;display:grid;place-items:center;pointer-events:none}
+#drop>div{background:#fff;border:2px dashed var(--accent);padding:18px 26px;font-size:15px;font-weight:600;color:var(--accent-d);border-radius:4px}
+html[data-layout=phone] .logo,html[data-layout=phone] .doc,html[data-layout=phone] .tabs,html[data-layout=phone] #pb-play-l,html[data-layout=phone] .demo-tag,html[data-layout=phone] .top a.btn{display:none}
+html[data-layout=phone] .top{height:calc(52px + var(--sat));padding-left:10px}
+html[data-layout=phone] .page{padding:8px;gap:8px;overflow:auto}
+html[data-layout=phone] #pg-charts,html[data-layout=phone] #pg-codes{flex-direction:column}
+html[data-layout=phone] .ch-col{flex:none;overflow:visible}
+html[data-layout=phone] .chp{flex:none;height:136px}
+html[data-layout=phone] .mv{max-width:none;flex:none}
+html[data-layout=phone] .ggrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(140px,1fr))}
+html[data-layout=phone] #gc-k15,html[data-layout=phone] #gc-dw{display:none}
+html[data-layout=phone] .gcard .ph{min-height:0;height:18px;padding:0 6px;font-size:10px;background:none;border-bottom:0}
+html[data-layout=phone] .gcard .ph .zt{display:none}
+html[data-layout=phone] .codes{grid-template-columns:1fr}
+html[data-layout=phone] .cd .xx{display:none}
+html[data-layout=phone] .wsum{grid-template-columns:repeat(2,minmax(0,150px))}
+html[data-layout=phone] table.grid{font-size:12px}
+html[data-layout=phone] table.grid th,html[data-layout=phone] table.grid td{padding-left:5px;padding-right:5px}
+html[data-layout=phone] table.grid td:first-child{white-space:normal;line-height:1.25}
+html[data-layout=phone] table.grid .sc{width:22px;text-align:center;position:relative}
+html[data-layout=phone] table.grid th.sc .lbl,html[data-layout=phone] table.grid .sc .zt,html[data-layout=phone] table.grid tr.grp .sub{display:none}
+html[data-layout=phone] table.grid tr.open .sc .zt{display:block;position:absolute;right:calc(100% - 2px);top:50%;transform:translateY(-50%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:3}
+html[data-layout=phone] .cyl-l{display:none}
+html[data-layout=phone] #pb-strip{flex-wrap:wrap;row-gap:6px}
+html[data-layout=phone] #pb-pos{flex:1 1 90px}
+html[data-layout=phone] #pb-close{padding:0 10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
- <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></symbol>
- <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></symbol>
- <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></symbol>
- <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></symbol>
- <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
- <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></symbol>
- <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
- <symbol id="i-first" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6"/></symbol>
- <symbol id="i-last" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6"/></symbol>
- <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
- <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
- <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></symbol>
- <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
- <symbol id="i-live" viewBox="0 0 24 24"><path d="M3 13h4l2-6 4 12 2-6h6"/></symbol>
-</svg>
-
-<div class="titlebar">
-  <span class="appico"><svg viewBox="0 0 24 24"><path d="M3 13h4l2-6 4 12 2-6h6"/></svg></span>
-  <span class="name">Jetronic Reader</span><span class="doc" id="doc-title">— Drive playback</span>
+<div id="app">
+<header class="top">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13h3l2-6 4 12 3-9 2 3h4"/></svg></span>
+  <span class="name">Jetronic Reader<em>Pro</em></span>
+  <span class="doc" id="doc-title">Drive playback</span>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-p="0">Charts</button>
+    <button type="button" data-p="1">Gauges</button>
+    <button type="button" data-p="2">Spark</button>
+    <button type="button" data-p="3">Fault codes <span class="badge" id="badge" hidden></span></button>
+  </nav>
   <span class="sp"></span>
-  <span class="exnote" id="example-badge" hidden>Example data</span>
+  <a class="btn" href="../v1-pro/">Live data</a>
+  <button type="button" class="btn primary" id="btn-open">Open recording…</button>
+</header>
+<div class="strip ex" id="ex-strip"><b class="demo-tag">EXAMPLE</b><span>Sample recording, not from your car</span></div>
+<div class="strip pb" id="pb-strip">
+  <b class="demo-tag">PLAYBACK</b>
+  <button type="button" class="btn primary" id="pb-play" aria-label="Play"><span id="pb-ico"></span><span id="pb-play-l">Play</span></button>
+  <span class="pb-time" id="pb-time">00:00 / 00:00</span>
+  <input type="range" id="pb-pos" min="0" max="1000" step="1" value="0" aria-label="Position in the recording">
+  <label class="cyl-l" for="pb-speed">Speed</label>
+  <select id="pb-speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select>
+  <span class="cyl-wrap" id="cyl-wrap"><span class="cyl-l">Cylinders</span><span class="seg" id="seg-cyl" role="group" aria-label="Cylinders, used for the dwell angle"><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></span></span>
+  <button type="button" class="btn" id="pb-close">Close</button>
 </div>
-<div class="toolbar">
-  <button type="button" class="tb bordered" id="btn-open" title="Open a recording file exported from the phone"><svg class="i"><use href="#i-folder"/></svg><span>Open recording…</span></button>
-  <button type="button" class="tb" id="btn-example"><svg class="i"><use href="#i-chart"/></svg><span>Example drive</span></button>
-  <span class="tsep"></span>
-  <button type="button" class="tb" id="z-in" title="Zoom in" aria-label="Zoom in" disabled><svg class="i"><use href="#i-zin"/></svg></button>
-  <button type="button" class="tb" id="z-out" title="Zoom out" aria-label="Zoom out" disabled><svg class="i"><use href="#i-zout"/></svg></button>
-  <button type="button" class="tb" id="z-all" disabled><svg class="i"><use href="#i-fit"/></svg><span>Show all</span></button>
-  <span class="tsp"></span>
-  <a class="tb" href="../v1-pro/"><svg class="i"><use href="#i-live"/></svg><span>Live data</span></a>
-  <button type="button" class="tb" id="btn-help"><svg class="i"><use href="#i-help"/></svg><span>Help</span></button>
-</div>
-<div class="msgbar info" id="help" hidden>
-  <b>Controls</b> · Space plays or pauses · Left and right arrows step a quarter second (with Shift: two seconds) · Home and End jump to the start and end · 1 shows the summary, 2 shows the replay ·
-  Scroll on the timeline or a chart to zoom, drag to move, double-click to show the whole drive. You can also drop a recording file anywhere on this page.
-</div>
-<div class="tabs" id="tabs">
-  <button type="button" class="tab on" data-view="story">Summary</button>
-  <button type="button" class="tab" data-view="replay">Replay</button>
-</div>
-
-<div class="work" id="work">
-  <section id="welcome">
-    <div class="panel welcome" id="welcome-drop">
-      <div class="ph">Open a recording</div>
-      <div class="pb">
-        <p>Open a recording file exported from the Sessions screen on the phone, or drop the file on this page.</p>
-        <p class="muted">Both the current file layout and files from older versions of the app can be opened. The file is read only in this browser; nothing is sent anywhere.</p>
-        <div class="acts">
-          <button type="button" class="tb primary" id="btn-open-main"><svg class="i"><use href="#i-folder"/></svg>Open recording…</button>
-          <button type="button" class="tb bordered" id="btn-example-main">Show the example drive</button>
-        </div>
+<div class="strip msg" id="msg" hidden><span id="msg-t"></span><span class="sp"></span><button type="button" class="x" id="msg-x" aria-label="Close">×</button></div>
+<section id="welcome">
+  <div class="panel welcome" id="welcome-card">
+    <div class="ph">Open a recording</div>
+    <div class="pb">
+      <p>Open a recording saved from Jetronic Reader Pro. In the app, open Settings, choose the recording, and tap <b>Save CSV</b>. You can also drop the file on this page.</p>
+      <p class="muted">Recordings from older versions of the app open as well. Road speed and motion are shown when the recording has them. Dwell angle is listed with the measured values.</p>
+      <p class="muted">The file stays in this browser. Nothing is sent anywhere. Space plays and pauses. The left and right arrow keys move through the recording.</p>
+      <div class="acts">
+        <button type="button" class="btn primary" id="btn-open-main">Open recording…</button>
+        <button type="button" class="btn" id="btn-example">Show an example</button>
       </div>
+    </div>
+  </div>
+</section>
+<main class="pager" id="pager"><div class="track" id="track">
+  <section class="page" id="pg-charts">
+    <div class="ch-col">
+      <div class="ch-tools"><span class="seg" id="win-seg"><button type="button" data-w="60">1 min</button><button type="button" data-w="300">5 min</button></span><span class="sp"></span><span class="ch-note" id="ch-note"></span></div>
+      <div class="panel chp"><div class="ph">Engine speed &amp; duty cycle<span class="sp"></span><span class="lg" data-lg="rpm:rpm,duty:%"></span></div><div class="cv"><canvas id="c-rd"></canvas></div></div>
+      <div class="panel chp"><div class="ph">Ignition advance<span class="sp"></span><span class="lg" data-lg="adv:degrees"></span></div><div class="cv"><canvas id="c-adv"></canvas></div></div>
+      <div class="panel chp"><div class="ph">Supply voltage<span class="sp"></span><span class="lg" data-lg="k30:Battery (KL30),k15:Ignition (KL15)"></span></div><div class="cv"><canvas id="c-v"></canvas></div></div>
+      <div class="panel chp"><div class="ph">Dwell &amp; burn time<span class="sp"></span><span class="lg" data-lg="dw:Dwell,bms:Burn time"></span></div><div class="cv"><canvas id="c-sp"></canvas></div></div>
+      <div class="panel chp"><div class="ph">Road speed<span class="sp"></span><span class="lg" data-lg="spd:km/h"></span></div><div class="cv"><canvas id="c-spd"></canvas><div class="miss" id="miss-spd"></div></div></div>
+      <div class="panel chp"><div class="ph">Motion<span class="sp"></span><span class="lg" data-lg="glon:Accelerating / braking,glat:Cornering"></span></div><div class="cv"><canvas id="c-mo"></canvas><div class="miss" id="miss-mo"></div></div></div>
+    </div>
+    <div class="panel mv"><div class="ph">Measured values<span class="sp"></span><button type="button" class="lnk" id="mm-reset">Reset min / max</button></div><div class="mv-body"><table class="grid" id="mv"></table></div></div>
+  </section>
+  <section class="page" id="pg-gauges"><div class="ggrid" id="gauges"></div><button type="button" class="fstrip" id="fstrip"></button></section>
+  <section class="page" id="pg-spark">
+    <div class="wempty" id="wempty"><b id="we-t">Spark waveforms are not saved in recordings</b><span id="we-s">Average spark values at this point of the recording:</span><div class="wsum" id="we-v"></div></div>
+    <div class="panel trp"><div class="ph">Trend <span class="sub">last 60 s</span><span class="sp"></span><span class="lg" data-lg="rpm:Engine speed,duty:Duty cycle"></span></div><div class="cv"><canvas id="c-tr"></canvas></div></div>
+  </section>
+  <section class="page" id="pg-codes">
+    <div class="cd-col"><div class="sec-h">Fault codes from the engine control unit<span class="sp"></span><span class="sub">tap a code for details</span></div><div class="codes" id="codes"></div></div>
+    <div class="cd-side">
+      <div class="panel" id="p-det"><div class="ph" id="det-h">About this code</div><div class="det" id="det"></div></div>
+      <div class="panel" id="p-chk"><div class="ph">Signal checks</div><table class="grid" id="checks"></table><div class="chk-note">Tap a check for details.</div></div>
     </div>
   </section>
-
-  <section id="workspace" hidden>
-    <div class="props" id="props"></div>
-
-    <div id="view-story" class="view">
-      <div class="panel ov">
-        <div class="ph">Drive overview<span class="sp"></span><div class="leg" id="ov-leg"></div></div>
-        <div class="pb"><div class="lanes" id="ov-lanes">
-          <div class="ln">Markers</div><div class="flags" id="ov-flags"></div>
-          <div class="ln">Sections</div><div class="segbar" id="ov-segs"></div>
-          <div class="ln">Engine speed<small id="ov-rpm-r"></small></div><div class="cv"><canvas id="ov-rpm"></canvas></div>
-          <div class="ln">Battery, ignition<small id="ov-kl-r"></small></div><div class="cv"><canvas id="ov-kl"></canvas></div>
-          <div class="ln">Fault codes</div><div class="codebar" id="ov-codes"></div>
-          <div class="ln"></div><div class="axis" id="ov-axis"></div>
-        </div></div>
-      </div>
-      <div class="lowsplit">
-        <div class="panel secs">
-          <div class="ph">Sections<span class="sub">detected automatically · select one to see details</span><span class="sp"></span><span class="sub" id="seg-n"></span></div>
-          <div class="scroll"><table class="grid tight" id="segtab"></table></div>
-        </div>
-        <div class="panel sdetail">
-          <div class="ph">Section details<span class="sp"></span><button type="button" class="lnk" id="btn-watch">Open in replay<svg class="i"><use href="#i-chev"/></svg></button></div>
-          <div class="pb">
-            <h3><span id="sd-title">—</span><small id="sd-sub"></small></h3>
-            <p id="sd-text"></p>
-            <div class="kv2w"><table class="kv2" id="sd-kv1"></table><table class="kv2" id="sd-kv2"></table></div>
-            <div class="dials4" id="sd-dials"><div id="sdg-rpm"></div><div id="sdg-duty"></div><div id="sdg-adv"></div><div id="sdg-kl30"></div></div>
-            <div class="foot" id="sd-foot"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="view-replay" class="view" hidden>
-      <div class="rtop">
-        <div class="panel dial" id="rg-rpm"></div>
-        <div class="panel dial" id="rg-duty"></div>
-        <div class="panel dial" id="rg-adv"></div>
-        <div class="panel dial" id="rg-kl30"></div>
-        <div class="panel pvals">
-          <div class="ph">Values at the playhead<span class="sp"></span><span class="sub num" id="pv-time"></span></div>
-          <table class="grid" id="pv-body"></table>
-        </div>
-      </div>
-      <div class="rlow">
-        <div class="panel signals">
-          <div class="ph">Signals<span class="sp"></span><span class="sub" id="sig-range"></span></div>
-          <div class="pb" id="charts">
-            <div class="lane" style="flex:32"><div class="legend"><span><i style="border-color:#1f4e85"></i>Engine speed (rpm)</span></div><div class="lane-plot"><canvas id="c-rpm"></canvas></div></div>
-            <div class="lane" style="flex:22"><div class="legend"><span><i style="border-color:#b45309"></i>Duty cycle (%)</span><span id="lg-e50" class="lg-band" hidden><i class="b"></i>Fault code E50 on</span></div><div class="lane-plot"><canvas id="c-duty"></canvas></div></div>
-            <div class="lane" style="flex:18"><div class="legend"><span><i style="border-color:#55702a"></i>Ignition advance (°)</span></div><div class="lane-plot"><canvas id="c-adv"></canvas></div></div>
-            <div class="lane" style="flex:20"><div class="legend"><span><i style="border-color:#3b4048"></i>Battery (KL30)</span><span><i class="d" style="border-color:#8a919a"></i>Ignition (KL15) (V)</span></div><div class="lane-plot"><canvas id="c-kl"></canvas></div></div>
-            <div class="lane" style="flex:24"><div class="legend"><span><i style="border-color:#b45309"></i>Burn time</span><span><i class="d" style="border-color:#1f4e85"></i>Dwell time (ms)</span><span class="nodata" id="spk-none" hidden>No spark data in this recording</span></div><div class="lane-plot"><canvas id="c-spk"></canvas></div></div>
-          </div>
-        </div>
-        <div class="panel evp">
-          <div class="ph">Events<span class="sp"></span><span class="sub">select to jump</span></div>
-          <div class="scroll" id="ev-scroll"><table class="grid ev" id="events"></table></div>
-        </div>
-      </div>
-    </div>
-  </section>
+</div></main>
+<footer class="dots" id="dots"><button type="button" class="dl" id="dot-l"></button><span class="di" id="dot-i"></span><button type="button" class="dr" id="dot-r"></button></footer>
 </div>
-
-<div class="transport" id="transport">
-  <button type="button" class="tb" id="btn-first" title="Go to the start" aria-label="Go to the start" disabled><svg class="i"><use href="#i-first"/></svg></button>
-  <button type="button" class="tb" id="btn-stepb" title="Step back" aria-label="Step back" disabled><svg class="i"><use href="#i-back"/></svg></button>
-  <button type="button" class="tb play" id="btn-play" disabled><svg class="i"><use href="#i-play"/></svg>Play</button>
-  <button type="button" class="tb play" id="btn-pause" hidden><svg class="i"><use href="#i-pause"/></svg>Pause</button>
-  <button type="button" class="tb" id="btn-stepf" title="Step forward" aria-label="Step forward" disabled><svg class="i"><use href="#i-fwd"/></svg></button>
-  <button type="button" class="tb" id="btn-last" title="Go to the end" aria-label="Go to the end" disabled><svg class="i"><use href="#i-last"/></svg></button>
-  <span class="pos num" id="clock"><b>00:00.0</b> / 00:00.0</span>
-  <div id="timeline" title="Click to move the playhead · drag the frame to move the zoomed part · scroll to zoom · double-click to show all"><canvas id="tl-canvas"></canvas></div>
-  <label class="lbl" for="speed">Speed</label>
-  <select id="speed" class="sel" disabled><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
-  <span class="tsep"></span>
-  <label class="chk"><input type="checkbox" id="follow" checked> Follow playhead</label>
-</div>
-<div class="statusbar">
-  <div><span class="led off" id="sb-led"></span><span id="sb-st">No recording open</span></div>
-  <div>Section: <b id="sb-sec">—</b></div>
-  <div>Playhead: <b id="sb-pos" class="num">—</b></div>
-  <div class="sp"></div>
-  <div id="sb-file">—</div>
-</div>
-<div id="drop-overlay" hidden><div>Drop the recording file to open it</div></div>
-<div id="toast" class="msgbar bad" hidden></div>
-<input type="file" id="file" accept=".csv,text/csv,text/plain,.txt" hidden>
-<script>/* Parse a recording file exported from the phone (current or older column layout). */
-(function (global) {
-  var ALIAS = {
-    t: ["t_ms", "t", "time_ms", "ms"],
-    ora: ["ora", "time", "timestamp", "datetime"],
-    duty: ["duty_low", "duty", "duty_l", "duty_low_pct", "ducy"],
-    dutyHigh: ["duty_high", "duty_h", "dutyh"],
-    dutyNeg: ["duty_neg", "duty_n", "dutyneg"],
-    rpm: ["rpm"],
-    adv: ["adv_deg", "adv", "advance"],
-    advUs: ["adv_us"],
-    kl30: ["kl30_v", "kl30", "vbat", "vb"],
-    kl15: ["kl15_v", "kl15", "vdd"],
-    flags: ["flags", "flag"],
-    seq: ["seq"],
-    code: ["cod", "code", "ecu_code"],
-    relayFault: ["relay_fault"],
-    kl15sp: ["kl15_sp_v"],
-    kl30sp: ["kl30_sp_v"],
-    relayDrop: ["relay_drop_v"],
-    trim: ["adv_trim_deg"],
-    burnV: ["burn_v"],
-    burn: ["burn_ms"],
-    dwell: ["dwell_ms"],
-    peak: ["peak_v"],
-    peakSat: ["peak_sat"],
-    waveFresh: ["wave_fresh"],
-    sparks: ["spark_count", "sparks"],
-    dutyRaw: ["duty_raw_high"],
-    spFlags: ["sp_flags"],
-    adcMode: ["adc_mode"],
-    marker: ["marker", "mark", "note", "label"]
+<div id="drop" hidden><div>Drop the recording to open it</div></div>
+<input type="file" id="file" accept=".csv,text/csv,text/plain,.txt,.bin,.jrrec,application/octet-stream" hidden>
+<script>
+(function () {
+  "use strict";
+  var FLAG_STALLED = 1, FLAG_SNAPPED = 2, FLAG_ADV_VALID = 4;
+  var SP_PEAK_SAT = 1, SP_FRESH = 128, LATCH_MS = 10000, VBAT_LO = 11.5, VBAT_HI = 14.8, CLIP_V = 133;
+  var PAGES = ["Charts", "Gauges", "Spark", "Fault codes"];
+  var PAGE = 1, WIN = 60, SEL = null, PB = null, raf = 0;
+  var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var C = {
+    face: "#fff", rim: "#9aa2ac", rim2: "#e1e4e8", arc: "#2a2f36", tick: "#1d232b", num: "#1d232b", sub: "#5d6672",
+    needle: "#1d232b", hub: "#3a414b", hub2: "#c9ced4", ok: "#2e7d32", warn: "#d98e04", bad: "#c62828",
+    grid: "#e3e6ea", axis: "#9aa2ac", txt: "#5d6672", mk: "#3d4f66",
+    rpm: "#1f4e85", duty: "#b45309", adv: "#55702a", k30: "#3b4048", k15: "#8a919a", bms: "#b45309", dw: "#1f4e85",
+    spd: "#0f6b6b", glon: "#6b3fa0", glat: "#a14a16", font: "Segoe UI, Roboto, Arial, sans-serif"
   };
+  var GAUGES = [
+    { id: "rpm", h: "Engine speed", u: "rpm", min: 0, max: 7000, major: 1000, minor: 5, lab: 1, fmt: function (v) { return v / 1000; }, title: "rpm × 1000", d: 0, z: [[600, 6000, "ok"], [6000, 7000, "bad"]], tab: 0, ph: 0 },
+    { id: "duty", h: "Duty cycle", u: "%", min: 0, max: 100, major: 10, minor: 5, lab: 2, title: "%", d: 1, z: [[0, 10, "warn"], [20, 80, "ok"], [90, 100, "warn"]], tab: 4, ph: 2 },
+    { id: "adv", h: "Ignition advance", u: "°", min: 0, max: 50, major: 5, minor: 5, lab: 2, title: "degrees", d: 1, z: [[5, 40, "ok"]], tab: 7, ph: 3 },
+    { id: "k30", h: "Battery voltage", u: "V", min: 8, max: 16, major: 1, minor: 5, lab: 1, title: "volts", d: 2, z: [[8, 11, "bad"], [11, 11.5, "warn"], [11.5, 14.8, "ok"], [14.8, 15.4, "warn"], [15.4, 16, "bad"]], tab: 3, ph: 1 },
+    { id: "k15", h: "Ignition voltage", u: "V", min: 8, max: 16, major: 1, minor: 5, lab: 1, title: "volts", d: 2, z: [[8, 11, "bad"], [11, 11.5, "warn"], [11.5, 14.8, "ok"], [14.8, 15.4, "warn"], [15.4, 16, "bad"]], tab: 6, ph: 6 },
+    { id: "bv", h: "Burn voltage", u: "V", min: 0, max: 80, major: 10, minor: 5, lab: 2, title: "volts", d: 1, z: [[0, 20, "bad"], [20, 25, "warn"], [25, 45, "ok"], [45, 60, "warn"], [60, 80, "bad"]], tab: 2, ph: 4 },
+    { id: "bms", h: "Burn time", u: "ms", min: 0, max: 4, major: 0.5, minor: 5, lab: 2, title: "ms", d: 2, z: [[0, 0.7, "bad"], [0.7, 1, "warn"], [1, 2.6, "ok"], [2.6, 3, "warn"], [3, 4, "bad"]], tab: 5, ph: 5 },
+    { id: "dw", h: "Dwell time", u: "ms", min: 0, max: 12, major: 1, minor: 4, lab: 2, title: "ms", d: 1, z: [[0, 2.5, "bad"], [2.5, 3, "warn"], [3, 8.5, "ok"], [8.5, 9.5, "warn"], [9.5, 12, "bad"]], tab: 1, ph: 7 }
+  ];
+  var GBY = {}; GAUGES.forEach(function (g) { GBY[g.id] = g; });
+  var LIMITS = {
+    peak: { green: [120, 300], yellow: [[90, 120], [300, 450]] },
+    burnV: { green: [25, 45], yellow: [[20, 25], [45, 60]] },
+    dwell: { green: [3.0, 8.5], yellow: [[2.5, 3.0], [8.5, 9.5]] },
+    burnMs: { green: [1.0, 2.6], yellow: [[0.7, 1.0], [2.6, 3.0]] }
+  };
+  var ZTXT = { ok: "Normal", warn: "Check", bad: "Out of range", off: "", na: "" };
+  var CODES = [
+    { c: 0, tag: "Too rich", amber: false, txt: "Control unit communication fault or mixture too rich. The duty signal is stuck high." },
+    { c: 10, tag: "Throttle sensor 1", amber: false, txt: "Throttle position sensor 1 fault." },
+    { c: 20, tag: "Throttle sensor 2", amber: false, txt: "Throttle position sensor 2 fault." },
+    { c: 30, tag: "Coolant temp.", amber: false, txt: "Coolant temperature sensor fault." },
+    { c: 40, tag: "Airflow meter", amber: false, txt: "Airflow meter (sensor plate potentiometer) fault." },
+    { c: 50, tag: "Lambda sensor", amber: true, txt: "Lambda (oxygen) sensor fault. Normal for 3–4 minutes after a cold start, until the sensor warms up. Cars without a lambda sensor never show it." },
+    { c: 60, tag: "Speed signal", amber: false, txt: "Vehicle speed signal fault." },
+    { c: 70, tag: "Crankshaft sensor", amber: true, txt: "Crankshaft position sensor fault. Normal when the ignition is on and the engine is not running." },
+    { c: 80, tag: "Intake air temp.", amber: false, txt: "Intake air temperature sensor fault." },
+    { c: 95, tag: "Throttle switch", amber: false, txt: "Throttle microswitch fault." },
+    { c: 100, tag: "Too lean", amber: false, txt: "Control unit communication fault, blown overvoltage protection fuse or mixture too lean. Also shown when the ignition is off or the signal wire is disconnected." }
+  ];
+  var CODE_BY = {};
+  CODES.forEach(function (k) { k.id = codeName(k.c); CODE_BY[k.c] = k; });
+  var SYS = [
+    { id: "BLE", tag: "Connection" }, { id: "PKT", tag: "Data" }, { id: "STALL", tag: "Duty signal" }, { id: "ADV", tag: "Ignition timing signal" },
+    { id: "SPARK", tag: "Spark measurement" }, { id: "VBAT", tag: "Battery voltage" }, { id: "SNAP", tag: "Code shown by control unit" }
+  ];
+  var SYS_BY = {}; SYS.forEach(function (s) { SYS_BY[s.id] = s; });
+  var ALIAS = {
+    t: ["t_ms", "t", "time_ms", "ms"], ora: ["ora", "time", "timestamp", "datetime"],
+    duty: ["duty_low", "duty", "duty_l", "duty_low_pct", "ducy"], dutyHigh: ["duty_high", "duty_h", "dutyh"],
+    rpm: ["rpm"], adv: ["adv_deg", "adv", "advance"],
+    kl30: ["kl30_v", "kl30", "vbat", "vb"], kl15: ["kl15_v", "kl15", "vdd"],
+    flags: ["flags", "flag"], code: ["cod", "code", "ecu_code"],
+    kl15sp: ["kl15_sp_v"], kl30sp: ["kl30_sp_v"],
+    burnV: ["burn_v"], burn: ["burn_ms"], dwell: ["dwell_ms"], peak: ["peak_v"],
+    peakSat: ["peak_sat"], waveFresh: ["wave_fresh"], sparks: ["spark_count", "sparks"], spFlags: ["sp_flags"],
+    marker: ["marker", "mark", "note", "label"],
+    speed: ["speed_kmh"], accel: ["accel_g"], corner: ["corner_g"]
+  };
+  var MV = [
+    ["grp", "Engine"], ["rpm", "Engine speed", "rpm", 0], ["spd", "Road speed", "km/h", 0], ["duty", "Duty cycle", "%", 1], ["adv", "Ignition advance", "°", 1],
+    ["grp", "Supply"], ["k30", "Battery (KL30)", "V", 2], ["k15", "Ignition (KL15)", "V", 2],
+    ["grp", "Spark"], ["bv", "Burn voltage", "V", 1], ["bms", "Burn time", "ms", 2], ["dw", "Dwell time", "ms", 1], ["dwa", "Dwell angle", "°", 1], ["dwp", "Dwell angle in percent", "%", 0], ["pk", "Spark peak", "V", 0], ["cnt", "Sparks counted", "", 0],
+    ["grp", "Motion"], ["glon", "Accelerating / braking", "g", 2], ["glat", "Cornering", "g", 2], ["gpk", "Peak", "g", 2]
+  ];
 
-  function normHead(s) {
-    return String(s || "").replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function clock(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+  function hms(sec) { if (!Number.isFinite(sec) || sec < 0) sec = 0; var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60); return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s); }
+  function fmt(v, d) { return Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—"; }
+  function thou(x) { return Number.isFinite(x) ? String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "—"; }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function setTxt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+  function setHtml(el, h) { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } }
+  function codeName(c) { return "E" + (c < 10 ? "0" : "") + c; }
+  function dateStr(ms) { var d = new Date(ms); return WD[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear() + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function validCyl(n) { return n === 4 || n === 6 || n === 8; }
+  function layout() { return document.documentElement.getAttribute("data-layout") || "tablet"; }
+  function showMsg(text) { var el = $("msg"); el.hidden = !text; $("msg-t").textContent = text || ""; }
+  function f2(n) { return (+n).toFixed(2); }
+  function sparkPeriodUs(rpm, cyl) { return rpm > 0 && cyl > 0 ? 120e6 / (rpm * cyl) : NaN; }
+  function dwellPctOf(dwMs, perUs) { if (!Number.isFinite(dwMs) || !(dwMs > 0) || !(perUs > 0)) return NaN; return Math.min(100, dwMs * 1e5 / perUs); }
+  function dwellDeg(pct, cyl) { return Number.isFinite(pct) && cyl > 0 ? pct / 100 * 360 / cyl : NaN; }
+  function zoneOf(g, v) { if (!g || !Number.isFinite(v)) return "na"; var s = "off"; g.z.forEach(function (z) { if (v >= z[0] && v <= z[1]) s = z[2]; }); return s; }
+  function cls(v, L) {
+    if (!Number.isFinite(v)) return "na";
+    if (v >= L.green[0] && v <= L.green[1]) return "ok";
+    for (var i = 0; i < L.yellow.length; i++) if (v >= L.yellow[i][0] && v <= L.yellow[i][1]) return "warn";
+    return "bad";
   }
+  function lbT(rows, t) { var lo = 0, hi = rows.length; while (lo < hi) { var m = (lo + hi) >> 1; if (rows[m].t < t) lo = m + 1; else hi = m; } return lo; }
+  function ago(t, ref) { var s = Math.max(0, Math.round((t - ref) / 1000)); return s < 1 ? "now" : s < 120 ? s + " s ago" : Math.round(s / 60) + " min ago"; }
 
+  /* ---------- file reading ----------
+     CSV is what Jetronic Reader Pro 2.2.2 saves (Save CSV). A format-2 file has speed_kmh, accel_g and corner_g.
+     Older files do not. Those cells show an em dash.
+     A session file is the on-device recording: 83-byte rows, and for format 2 a side buffer of three floats
+     per sample (speed km/h, accelerating/braking g, cornering g; NaN when that sample has no value).
+     Wrapped files start with JRREC. A bare block of rows (83 bytes each), or rows plus the side buffer
+     (95 bytes each), opens as well. */
+  function normHead(s) { return String(s || "").replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s-]+/g, "_"); }
   function parseCsvLine(line) {
-    var out = [], cur = "", i, c, inQ = false;
+    var out = [], cur = "", i, c, q = false;
     for (i = 0; i < line.length; i++) {
       c = line[i];
-      if (inQ) {
-        if (c === '"') {
-          if (line[i + 1] === '"') { cur += '"'; i++; }
-          else inQ = false;
-        } else cur += c;
-      } else if (c === '"') inQ = true;
+      if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
       else if (c === ",") { out.push(cur); cur = ""; }
       else cur += c;
     }
     out.push(cur);
     return out;
   }
-
-  function num(s) {
-    if (s == null) return NaN;
-    s = String(s).trim();
-    if (!s) return NaN;
-    var v = +s;
-    return Number.isFinite(v) ? v : NaN;
-  }
-
-  function parseCode(s) {
-    if (s == null) return NaN;
-    s = String(s).trim();
-    if (!s) return NaN;
-    var m = /^E?0*(\d{1,3})$/i.exec(s);
-    if (!m) return NaN;
-    return +m[1];
-  }
-
+  function num(s) { if (s == null) return NaN; s = String(s).trim(); if (!s) return NaN; var v = +s; return Number.isFinite(v) ? v : NaN; }
+  function parseCode(s) { if (s == null) return NaN; s = String(s).trim(); if (!s) return NaN; var m = /^E?0*(\d{1,3})$/i.exec(s); return m ? +m[1] : NaN; }
   function parseOra(s) {
     if (!s) return NaN;
     s = String(s).trim().replace(" ", "T");
-    // 2026-11-15 08:42:14.023 or 2026-11-15T08:42:14.023
     var t = Date.parse(s);
     if (!Number.isFinite(t)) t = Date.parse(s.replace(/\.(\d+)$/, ""));
     return Number.isFinite(t) ? t : NaN;
   }
-
   function mapHeader(cells) {
-    var map = {}, used = {}, i, h, k, aliases, j;
+    var map = {}, used = {}, i, h, k, j;
     for (i = 0; i < cells.length; i++) {
       h = normHead(cells[i]);
       for (k in ALIAS) {
         if (used[k]) continue;
-        aliases = ALIAS[k];
-        for (j = 0; j < aliases.length; j++) {
-          if (h === aliases[j]) { map[k] = i; used[k] = true; break; }
-        }
+        for (j = 0; j < ALIAS[k].length; j++) if (h === ALIAS[k][j]) { map[k] = i; used[k] = true; break; }
       }
     }
     return map;
   }
-
-  function isHeaderRow(cells) {
-    var m = mapHeader(cells);
-    return m.t != null || m.ora != null || m.rpm != null || m.duty != null;
+  function blank(samples, meta) {
+    var n = samples.length;
+    if (!n) return { ok: false, error: "empty" };
+    if (samples[0].t > 1e11) {
+      var shift = samples[0].t;
+      samples.forEach(function (s) { s.t -= shift; });
+      (meta.marks || []).forEach(function (m) { m.t -= shift; });
+    }
+    samples.sort(function (a, b) { return a.t - b.t; });
+    var cyl = validCyl(meta.cyl) ? meta.cyl : validCyl(meta.carCyl) ? meta.carCyl : 4;
+    var rows = new Array(n), codeT = {}, hasSpeed = false, hasMotion = false, hasSpark = false, tmax = 0, i;
+    for (i = 0; i < n; i++) {
+      var s = samples[i], fl = s.flagsKnown ? (s.fl | 0) : 0;
+      var noSig = !!(s.flagsKnown && (fl & FLAG_STALLED) && ((Number.isFinite(s.dh) ? s.dh : 0) + (Number.isFinite(s.dl) ? s.dl : 0) < 50));
+      var adv = s.flagsKnown ? ((fl & FLAG_ADV_VALID) ? s.adv : NaN) : s.adv;
+      var dwp = dwellPctOf(s.dw, sparkPeriodUs(s.rpm, cyl));
+      rows[i] = {
+        t: s.t, rpm: s.rpm, duty: noSig ? NaN : s.dl, adv: adv, k30: s.k30, k15: s.k15,
+        bv: s.bv, bms: s.bms, dw: s.dw, dwp: dwp, dwa: dwellDeg(dwp, cyl),
+        pk: s.pk, psat: !!(s.sp && (s.spf & SP_FRESH) && (s.spf & SP_PEAK_SAT)),
+        cnt: s.cnt, flags: fl, noSig: noSig, code: s.code, hasSp: !!s.sp || Number.isFinite(s.bv) || Number.isFinite(s.dw) || Number.isFinite(s.pk),
+        spd: s.spd, glon: s.glon, glat: s.glat
+      };
+      if (s.code !== 255 && Number.isFinite(s.code)) (codeT[s.code] = codeT[s.code] || []).push(s.t);
+      if (Number.isFinite(s.spd)) hasSpeed = true;
+      if (Number.isFinite(s.glon) || Number.isFinite(s.glat)) hasMotion = true;
+      if (rows[i].hasSp) hasSpark = true;
+      if (s.t > tmax) tmax = s.t;
+    }
+    if (meta.hasSpeed != null) hasSpeed = !!meta.hasSpeed;
+    if (meta.hasMotion != null) hasMotion = !!meta.hasMotion;
+    var marks = (meta.marks || []).filter(function (m) { return m && Number.isFinite(m.t); }).map(function (m) {
+      return { t: m.t, n: m.n || "M", l: m.l || "" };
+    });
+    return {
+      ok: true,
+      rec: {
+        name: meta.name || "Recording", fmt: meta.fmt === 2 ? 2 : 1, cyl: cyl, startMs: meta.startMs, demo: !!meta.demo, example: !!meta.example,
+        carLabel: meta.carLabel || "", hasSpeed: hasSpeed, hasMotion: hasMotion, hasSpark: hasSpark,
+        n: n, dur: Math.max(0.1, tmax / 1000 + 0.1), rows: rows, marks: marks, codeT: codeT
+      }
+    };
   }
-
-  function parseRecording(text, name) {
-    if (text == null) throw new Error("empty");
-    text = String(text).replace(/^\uFEFF/, "");
-    if (!text.trim()) throw new Error("empty");
-    var rawLines = text.split(/\r\n|\n|\r/);
-    // drop trailing empty lines
-    while (rawLines.length && !rawLines[rawLines.length - 1].trim()) rawLines.pop();
-    if (!rawLines.length) throw new Error("empty");
-
-    var first = parseCsvLine(rawLines[0]);
-    var start = 0, map;
-    if (isHeaderRow(first) && /[a-zA-Z]/.test(rawLines[0])) {
-      map = mapHeader(first);
-      start = 1;
-    } else {
-      throw new Error("no-header");
-    }
-    if (map.t == null && map.ora == null) throw new Error("no-time");
-
-    var maxRows = rawLines.length - start;
-    var t = new Float64Array(maxRows);
-    var rpm = new Float32Array(maxRows);
-    var duty = new Float32Array(maxRows);
-    var dutyHigh = new Float32Array(maxRows);
-    var adv = new Float32Array(maxRows);
-    var kl15 = new Float32Array(maxRows);
-    var kl30 = new Float32Array(maxRows);
-    var burn = new Float32Array(maxRows);
-    var dwell = new Float32Array(maxRows);
-    var burnV = new Float32Array(maxRows);
-    var sparks = new Float64Array(maxRows);
-    var code = new Int16Array(maxRows);
-    var flags = new Int32Array(maxRows);
-    var markers = [];
-    var n = 0, i, cells, at, ms, firstOra = NaN, lastOra = NaN;
-    var hasSpark = false, hasVoltage = false, hasCodes = false, hasDuty = false, hasRpm = false, hasAdv = false;
-
-    function col(key) {
-      var idx = map[key];
-      return idx == null ? "" : cells[idx];
-    }
-
-    for (i = start; i < rawLines.length; i++) {
-      if (!rawLines[i].trim()) continue;
-      cells = parseCsvLine(rawLines[i]);
-      ms = num(col("t"));
-      at = parseOra(col("ora"));
+  function markerOf(text, t) {
+    var parts = String(text || "").split(" | "), out = [];
+    parts.forEach(function (p) {
+      p = p.trim(); if (!p) return;
+      var m = /^(M\d+)\b\s*(.*)$/.exec(p);
+      out.push({ t: t, n: m ? m[1] : p.slice(0, 16), l: m ? m[2] : "" });
+    });
+    return out;
+  }
+  function parseText(text, name) {
+    text = String(text || "").replace(/^\uFEFF/, "");
+    if (!text.trim()) return { ok: false, error: "empty" };
+    var lines = text.split(/\r\n|\n|\r/);
+    while (lines.length && !String(lines[lines.length - 1]).trim()) lines.pop();
+    var first = parseCsvLine(lines[0] || "");
+    var map = mapHeader(first);
+    if (!(map.t != null || map.ora != null || map.rpm != null || map.duty != null) || !/[a-zA-Z]/.test(lines[0] || "")) return { ok: false, error: "bad" };
+    var samples = [], marks = [], firstOra = NaN, i;
+    function col(cells, key) { var idx = map[key]; return idx == null ? "" : cells[idx]; }
+    for (i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      var cells = parseCsvLine(lines[i]);
+      var at = parseOra(col(cells, "ora")), ms = num(col(cells, "t"));
       if (!Number.isFinite(ms)) {
         if (Number.isFinite(at) && Number.isFinite(firstOra)) ms = at - firstOra;
-        else if (Number.isFinite(at) && n === 0) ms = 0;
+        else if (Number.isFinite(at) && !samples.length) ms = 0;
         else continue;
       }
-      if (n === 0 && Number.isFinite(at)) firstOra = at - ms;
-      if (Number.isFinite(at)) lastOra = at;
-
-      t[n] = ms / 1000;
-      rpm[n] = num(col("rpm"));
-      duty[n] = num(col("duty"));
-      dutyHigh[n] = num(col("dutyHigh"));
-      adv[n] = num(col("adv"));
-      kl15[n] = num(col("kl15"));
-      kl30[n] = num(col("kl30"));
-      burn[n] = num(col("burn"));
-      dwell[n] = num(col("dwell"));
-      burnV[n] = num(col("burnV"));
-      sparks[n] = num(col("sparks"));
-      var c = parseCode(col("code"));
-      code[n] = Number.isFinite(c) ? c : -1;
-      flags[n] = num(col("flags")) || 0;
-      var mk = String(col("marker") || "").trim();
-      if (mk) markers.push({ t: t[n], label: mk, i: n });
-
-      if (Number.isFinite(rpm[n])) hasRpm = true;
-      if (Number.isFinite(duty[n])) hasDuty = true;
-      if (Number.isFinite(adv[n])) hasAdv = true;
-      if (Number.isFinite(kl15[n]) || Number.isFinite(kl30[n])) hasVoltage = true;
-      if (Number.isFinite(burn[n]) || Number.isFinite(dwell[n]) || Number.isFinite(burnV[n])) hasSpark = true;
-      if (code[n] >= 0) hasCodes = true;
-      n++;
+      if (!Number.isFinite(firstOra) && Number.isFinite(at)) firstOra = at - ms;
+      var flagsKnown = map.flags != null;
+      var fl = flagsKnown ? (num(col(cells, "flags")) || 0) : 0;
+      var spFlagsRaw = map.spFlags != null ? String(col(cells, "spFlags") || "").trim() : "";
+      var k15spTxt = map.kl15sp != null ? String(col(cells, "kl15sp") || "").trim() : "";
+      var k30spTxt = map.kl30sp != null ? String(col(cells, "kl30sp") || "").trim() : "";
+      var hasSpCols = map.kl15sp != null || map.kl30sp != null || map.spFlags != null;
+      var bv = num(col(cells, "burnV")), bms = num(col(cells, "burn")), dw = num(col(cells, "dwell")), pk = num(col(cells, "peak"));
+      var sp = 0, spf = 0;
+      if (hasSpCols) {
+        sp = (k15spTxt || k30spTxt || spFlagsRaw) ? 1 : 0;
+        if (sp && spFlagsRaw) spf = num(spFlagsRaw) || 0;
+        else if (sp) { if (num(col(cells, "peakSat")) === 1) spf |= SP_PEAK_SAT; if (num(col(cells, "waveFresh")) === 1) spf |= SP_FRESH; }
+      } else if (Number.isFinite(bv) || Number.isFinite(bms) || Number.isFinite(dw) || Number.isFinite(pk)) sp = 1;
+      var k15sp = num(k15spTxt), k30sp = num(k30spTxt);
+      var code = parseCode(col(cells, "code"));
+      var mk = String(col(cells, "marker") || "").trim();
+      if (mk) marks = marks.concat(markerOf(mk, ms));
+      samples.push({
+        t: ms, dh: num(col(cells, "dutyHigh")), dl: num(col(cells, "duty")), rpm: num(col(cells, "rpm")), adv: num(col(cells, "adv")),
+        fl: fl, flagsKnown: flagsKnown, code: Number.isFinite(code) ? code : 255, sp: sp, spf: spf,
+        bv: bv, bms: bms, dw: dw, pk: pk, cnt: num(col(cells, "sparks")),
+        k15: Number.isFinite(k15sp) ? k15sp : num(col(cells, "kl15")),
+        k30: Number.isFinite(k30sp) ? k30sp : num(col(cells, "kl30")),
+        spd: map.speed != null ? num(col(cells, "speed")) : NaN,
+        glon: map.accel != null ? num(col(cells, "accel")) : NaN,
+        glat: map.corner != null ? num(col(cells, "corner")) : NaN
+      });
     }
-    if (n < 2) throw new Error("too-short");
-
-    // If times are not starting at ~0, shift (some files might use epoch ms)
-    var t0 = t[0];
-    if (t0 > 1e8) {
-      for (i = 0; i < n; i++) t[i] -= t0;
-    }
-    // Guard non-monotonic glitches by leaving them; duration is max t
-    var dur = 0;
-    for (i = 0; i < n; i++) if (t[i] > dur) dur = t[i];
-    if (dur <= 0) throw new Error("too-short");
-
-    var hasVbat = map.kl30 != null && (normHead(first[map.kl30]) === "vbat" || normHead(first[map.kl30]) === "vb");
-    var hasVdd = map.kl15 != null && normHead(first[map.kl15]) === "vdd";
-    var format = (hasVbat || hasVdd) && map.burn == null && map.dwell == null ? "older" : "current";
-
-    return {
-      name: name || "Recording",
-      n: n,
-      dur: dur,
-      t: t, rpm: rpm, duty: duty, dutyHigh: dutyHigh, adv: adv,
-      kl15: kl15, kl30: kl30, burn: burn, dwell: dwell, burnV: burnV,
-      sparks: sparks, code: code, flags: flags,
-      markers: markers,
-      startMs: Number.isFinite(firstOra) ? firstOra : NaN,
-      format: format,
-      hasRpm: hasRpm, hasDuty: hasDuty, hasAdv: hasAdv,
-      hasVoltage: hasVoltage, hasSpark: hasSpark, hasCodes: hasCodes
-    };
+    var fmt = (map.speed != null || map.accel != null || map.corner != null) ? 2 : 1;
+    return blank(samples, { name: baseName(name), fmt: fmt, startMs: Number.isFinite(firstOra) ? firstOra : NaN, marks: marks });
   }
-
-  global.PBParse = { parseRecording: parseRecording, parseCode: parseCode, parseCsvLine: parseCsvLine, num: num };
-})(window);
-
-/* Built-in example drive, clearly labelled as example data in the UI. */
-(function (global) {
-  function lerp(a, b, t) { return a + (b - a) * t; }
-  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  function nse(t, s) {
-    return Math.sin(t * 1.73 + s) * 0.45 + Math.sin(t * 4.19 + s * 1.7) * 0.28 + Math.sin(t * 9.1 + s * 0.4) * 0.14;
-  }
-  function dutyLoop(t, centre, amp) {
-    return centre + Math.sin(t * 2.2) * amp + Math.sin(t * 5.1 + 0.4) * (amp * 0.35) + nse(t, 8) * 1.2;
-  }
-  function gearBlip(t, t0, drop, span) {
-    var u = (t - t0) / span;
-    if (u < 0 || u > 1) return 0;
-    if (u < 0.35) return -drop * smooth(u / 0.35);
-    return -drop * (1 - smooth((u - 0.35) / 0.65));
-  }
-
-  function sampleAt(t) {
-    var rpm = 0, duty = 50, adv = 0, kl30 = 12.58, kl15 = 12.22, burn = NaN, dwell = NaN, burnV = NaN, code = -1, running = false;
-
-    if (t < 8) {
-      rpm = 0; duty = 0; adv = 0; kl30 = 12.58; kl15 = 12.21; code = 70;
-    } else if (t < 14) {
-      var u = (t - 8) / 6;
-      rpm = lerp(180, 340, u) + nse(t, 1) * 25;
-      duty = lerp(20, 45, u);
-      adv = 0;
-      var dip = Math.sin(u * Math.PI);
-      kl30 = 12.4 - 2.0 * dip;
-      kl15 = kl30 - 0.18;
-      code = -1;
-    } else {
-      running = true;
-      rpm = 900; duty = 48; adv = 8; kl30 = 13.82; kl15 = 13.70;
-      if (t < 80) {
-        rpm = 900 + nse(t, 2) * 35;
-        duty = dutyLoop(t, 48, 4);
-        adv = 8.2 + nse(t, 4) * 0.8;
-        code = 50;
-      } else if (t < 88) {
-        var u2 = smooth((t - 80) / 8);
-        rpm = lerp(900, 1850, u2) + nse(t, 2) * 40;
-        duty = dutyLoop(t, lerp(48, 52, u2), 5);
-        adv = lerp(8.2, 14, u2);
-        code = 50;
-      } else if (t < 220) {
-        rpm = 2000 + nse(t * 0.35, 3) * 280 + nse(t, 2) * 50;
-        rpm += gearBlip(t, 130, 550, 2.4) + gearBlip(t, 175, 480, 2.2);
-        duty = dutyLoop(t, 52, 7);
-        adv = 16 + (rpm - 1800) * 0.006 + nse(t, 6) * 1.2;
-        code = t < 198 ? 50 : -1;
-      } else if (t < 490) {
-        rpm = 2480 + nse(t * 0.22, 5) * 220 + nse(t, 2) * 40;
-        rpm += gearBlip(t, 260, 620, 2.5) + gearBlip(t, 340, 500, 2.2) + gearBlip(t, 420, 580, 2.4);
-        duty = dutyLoop(t, 50, 8);
-        adv = 20 + (rpm - 2200) * 0.006 + nse(t, 6) * 1.1;
-        code = -1;
-      } else if (t < 515) {
-        var p;
-        if (t < 502) p = smooth((t - 490) / 12);
-        else p = 1 - 0.72 * smooth((t - 502) / 13);
-        rpm = lerp(2420, 4840, p) + nse(t, 2) * 30;
-        duty = dutyLoop(t, lerp(52, 70, Math.min(1, p * 1.15)), 3.5);
-        adv = lerp(21, 34.2, p) + nse(t, 6) * 0.5;
-        code = -1;
-      } else if (t < 680) {
-        rpm = 2500 + nse(t * 0.2, 7) * 200 + nse(t, 2) * 40;
-        rpm += gearBlip(t, 560, 540, 2.3) + gearBlip(t, 630, 500, 2.2);
-        duty = dutyLoop(t, 50, 8);
-        adv = 21 + (rpm - 2300) * 0.006 + nse(t, 6) * 1.0;
-        code = -1;
-      } else if (t < 710) {
-        var u3 = smooth((t - 680) / 6);
-        rpm = lerp(2400, 850, u3) + nse(t, 2) * 30 * (1 - u3);
-        duty = dutyLoop(t, lerp(50, 47, u3), lerp(8, 4, u3));
-        adv = lerp(21, 8.4, u3);
-        code = -1;
-      } else if (t < 750) {
-        var u4 = smooth((t - 710) / 8);
-        rpm = lerp(850, 2300, u4) + nse(t * 0.4, 3) * 180 * u4 + nse(t, 2) * 40;
-        duty = dutyLoop(t, 51, 7);
-        adv = lerp(8.4, 19, u4);
-        code = -1;
-      } else {
-        var u5 = smooth((t - 750) / 6);
-        rpm = lerp(1600, 860, u5) + nse(t, 2) * 25;
-        duty = dutyLoop(t, 48, 4);
-        adv = lerp(14, 8.2, u5);
-        code = -1;
-      }
-      kl30 = 13.80 + nse(t, 9) * 0.06;
-      kl15 = kl30 - 0.11 + nse(t, 10) * 0.02;
-      burn = 1.85 - (rpm - 900) / 4000 * 0.4 + nse(t, 11) * 0.06;
-      dwell = 3.45 - (rpm - 900) / 4000 * 0.5 + nse(t, 12) * 0.05;
-      burnV = 38 + nse(t, 13) * 2.2 - (rpm > 3500 ? 3 : 0);
-    }
-    rpm = Math.max(0, rpm);
-    duty = clamp(duty, 0, 100);
-    adv = Math.max(0, adv);
-    var sparks = 0;
-    if (t > 14 && running) sparks = Math.round((t - 14) * 36 + (rpm / 60) * 2);
-    return {
-      rpm: rpm, duty: duty, adv: adv, kl15: kl15, kl30: kl30,
-      burn: running ? burn : NaN, dwell: running ? dwell : NaN, burnV: running ? burnV : NaN,
-      code: code, sparks: sparks
-    };
-  }
-
-  function buildExample(dt) {
-    dt = dt || 0.1;
-    var DUR = 12 * 60 + 40;
-    var n = Math.floor(DUR / dt) + 1;
-    var t = new Float64Array(n), rpm = new Float32Array(n), duty = new Float32Array(n);
-    var dutyHigh = new Float32Array(n), adv = new Float32Array(n), kl15 = new Float32Array(n), kl30 = new Float32Array(n);
-    var burn = new Float32Array(n), dwell = new Float32Array(n), burnV = new Float32Array(n);
-    var sparks = new Float64Array(n), code = new Int16Array(n), flags = new Int32Array(n);
-    var i, s, x;
+  function decodeRows(rowBuf, n, phoneBuf, meta) {
+    var v = new DataView(rowBuf), samples = new Array(n), i;
     for (i = 0; i < n; i++) {
-      x = Math.min(DUR, i * dt);
-      s = sampleAt(x);
-      t[i] = x;
-      rpm[i] = s.rpm; duty[i] = s.duty; dutyHigh[i] = clamp(100 - s.duty, 0, 100);
-      adv[i] = s.adv; kl15[i] = s.kl15; kl30[i] = s.kl30;
-      burn[i] = s.burn; dwell[i] = s.dwell; burnV[i] = s.burnV;
-      sparks[i] = s.sparks; code[i] = s.code; flags[i] = s.code === 50 || s.code === 70 ? 0 : 0;
+      var o = i * 83, so = o + 39, has = v.getUint8(so) === 1, sf = has ? v.getUint8(so + 1) : 0, fr = !!(sf & SP_FRESH);
+      samples[i] = {
+        t: v.getUint32(o, true),
+        dh: v.getFloat32(o + 4, true), dl: v.getFloat32(o + 8, true), rpm: v.getFloat32(o + 16, true), adv: v.getFloat32(o + 20, true),
+        fl: v.getUint8(o + 36), flagsKnown: true, code: v.getUint8(o + 38),
+        sp: has ? 1 : 0, spf: sf,
+        bv: has && fr && sf & 2 ? v.getFloat32(so + 6, true) : NaN,
+        bms: has && fr && sf & 2 ? v.getFloat32(so + 10, true) : NaN,
+        dw: has && fr && sf & 4 ? v.getFloat32(so + 14, true) : NaN,
+        pk: has && fr ? v.getFloat32(so + 18, true) : NaN,
+        k15: has ? v.getFloat32(so + 22, true) : v.getFloat32(o + 32, true),
+        k30: has ? v.getFloat32(so + 26, true) : v.getFloat32(o + 28, true),
+        cnt: has ? v.getUint32(so + 34, true) : NaN,
+        spd: NaN, glon: NaN, glat: NaN
+      };
     }
-    var start = Date.parse("2026-11-15T08:42:00+02:00");
-    return {
-      name: "Sunday morning drive",
-      example: true,
-      n: n, dur: DUR,
-      t: t, rpm: rpm, duty: duty, dutyHigh: dutyHigh, adv: adv,
-      kl15: kl15, kl30: kl30, burn: burn, dwell: dwell, burnV: burnV,
-      sparks: sparks, code: code, flags: flags,
-      markers: [
-        { t: 1 * 60 + 28, label: "Pulled away", i: -1 },
-        { t: 8 * 60 + 18, label: "Overtake", i: -1 },
-        { t: 11 * 60 + 22, label: "Traffic lights", i: -1 }
-      ],
-      startMs: start,
-      format: "current",
-      hasRpm: true, hasDuty: true, hasAdv: true,
-      hasVoltage: true, hasSpark: true, hasCodes: true
-    };
-  }
-
-  global.PBExample = { buildExample: buildExample, sampleAt: sampleAt, duration: 12 * 60 + 40 };
-})(window);
-
-/* Split a drive into readable segments and a list of notable moments. */
-(function (global) {
-  var CODES = [
-    { c: 0,   id: "E00", tag: "Too rich",  amber: false, normalOff: false, txt: "Control unit communication or mixture too rich" },
-    { c: 10,  id: "E10", tag: "Throttle sensor 1", amber: false, normalOff: false, txt: "Throttle position sensor 1" },
-    { c: 20,  id: "E20", tag: "Throttle sensor 2", amber: false, normalOff: false, txt: "Throttle position sensor 2" },
-    { c: 30,  id: "E30", tag: "Coolant temp.",  amber: false, normalOff: false, txt: "Coolant temperature sensor" },
-    { c: 40,  id: "E40", tag: "Airflow meter",  amber: false, normalOff: false, txt: "Airflow meter" },
-    { c: 50,  id: "E50", tag: "Lambda sensor", amber: true,  normalOff: false, txt: "Lambda sensor — normal for a few minutes after a cold start" },
-    { c: 60,  id: "E60", tag: "Speed signal",  amber: false, normalOff: false, txt: "Vehicle speed signal" },
-    { c: 70,  id: "E70", tag: "Crankshaft sensor",  amber: true,  normalOff: true,  txt: "Crankshaft sensor — normal with ignition on and the engine off" },
-    { c: 80,  id: "E80", tag: "Intake air temp.",  amber: false, normalOff: false, txt: "Intake air temperature sensor" },
-    { c: 95,  id: "E95", tag: "Throttle switch",  amber: false, normalOff: false, txt: "Throttle microswitch" },
-    { c: 100, id: "E100",tag: "Too lean",  amber: false, normalOff: false, txt: "Control unit communication, fuse or mixture too lean" }
-  ];
-  var CODE_BY = {};
-  CODES.forEach(function (k) { CODE_BY[k.c] = k; });
-
-  var COLORS = {
-    ign:    { color: "#6b7380", name: "Ignition on" },
-    off:    { color: "#6b7380", name: "Engine off" },
-    crank:  { color: "#9b6bff", name: "Cranking" },
-    idle:   { color: "#3aa7a0", name: "Idle" },
-    warm:   { color: "#e0a024", name: "Warm-up" },
-    cruise: { color: "#5aa85a", name: "Cruise" },
-    load:   { color: "#e05a20", name: "High load" },
-    rec:    { color: "#6b7380", name: "Recording" }
-  };
-
-  function lowerBound(t, n, x) {
-    var lo = 0, hi = n;
-    while (lo < hi) {
-      var mid = (lo + hi) >> 1;
-      if (t[mid] < x) lo = mid + 1; else hi = mid;
+    if (phoneBuf && phoneBuf.byteLength >= n * 12) {
+      var p = new DataView(phoneBuf);
+      for (i = 0; i < n; i++) {
+        samples[i].spd = p.getFloat32(i * 12, true);
+        samples[i].glon = p.getFloat32(i * 12 + 4, true);
+        samples[i].glat = p.getFloat32(i * 12 + 8, true);
+      }
     }
-    return lo;
+    return blank(samples, meta);
   }
-  function atTime(rec, x) {
-    var i = lowerBound(rec.t, rec.n, x);
-    if (i >= rec.n) i = rec.n - 1;
-    if (i > 0 && Math.abs(rec.t[i - 1] - x) < Math.abs(rec.t[i] - x)) i--;
-    return i;
+  function rawOk(buf, n) {
+    if (n < 1) return false;
+    var v = new DataView(buf);
+    var t0 = v.getUint32(0, true), rpm = v.getFloat32(16, true);
+    return t0 <= 86400000 && Number.isFinite(rpm) && rpm >= -1 && rpm <= 20000;
   }
-  function lerpAt(arr, rec, x) {
-    var i = lowerBound(rec.t, rec.n, x);
-    if (i <= 0) return arr[0];
-    if (i >= rec.n) return arr[rec.n - 1];
-    var t0 = rec.t[i - 1], t1 = rec.t[i];
-    var a = arr[i - 1], b = arr[i];
-    if (!Number.isFinite(a)) return b;
-    if (!Number.isFinite(b) || t1 === t0) return a;
-    return a + (b - a) * (x - t0) / (t1 - t0);
-  }
-
-  function stats(rec, key, a, b) {
-    var i0 = lowerBound(rec.t, rec.n, a), i1 = lowerBound(rec.t, rec.n, b);
-    if (i1 <= i0) i1 = Math.min(rec.n, i0 + 1);
-    var arr = rec[key], min = Infinity, max = -Infinity, sum = 0, n = 0, i, v;
-    for (i = i0; i < i1; i++) {
-      v = arr[i];
-      if (!Number.isFinite(v)) continue;
-      if (v < min) min = v;
-      if (v > max) max = v;
-      sum += v; n++;
+  function phoneSane(buf, n) {
+    var v = new DataView(buf, n * 83), m = Math.min(n, 8), i, k, x;
+    for (i = 0; i < m; i++) for (k = 0; k < 3; k++) {
+      x = v.getFloat32((i * 3 + k) * 4, true);
+      if (Number.isFinite(x) && Math.abs(x) > (k === 0 ? 500 : 20)) return false;
     }
-    return { min: min, max: max, avg: n ? sum / n : NaN, n: n };
-  }
-
-  function isRealFault(c, rpm, t, catchT) {
-    if (c == null || c < 0) return false;
-    var meta = CODE_BY[c];
-    if (!meta) return true;
-    if (c === 70 && (!Number.isFinite(rpm) || rpm < 150)) return false;
-    if (c === 50 && Number.isFinite(catchT) && t < catchT + 240) return false;
     return true;
   }
-
-  function analyse(rec) {
-    var n = rec.n, t = rec.t, rpm = rec.rpm, kl30 = rec.kl30, code = rec.code;
-    var hasRpm = rec.hasRpm, hasV = rec.hasVoltage, hasCodes = rec.hasCodes;
-    var i, raw = new Array(n), catchT = NaN, offEnd = 0;
-
-    // Smooth rpm over ~0.4 s for classification
-    var sr = new Float32Array(n);
-    if (hasRpm) {
-      var w = 0, sum = 0, j = 0;
-      for (i = 0; i < n; i++) {
-        while (j < n && t[j] <= t[i] + 0.2) {
-          if (Number.isFinite(rpm[j])) { sum += rpm[j]; w++; }
-          j++;
-        }
-        var k = i;
-        while (k > 0 && t[i] - t[k] < 0.2) k--;
-        // cheap backward window
-        var s2 = 0, w2 = 0, p;
-        for (p = k; p <= i; p++) if (Number.isFinite(rpm[p])) { s2 += rpm[p]; w2++; }
-        sr[i] = w2 ? s2 / w2 : rpm[i];
-      }
-    }
-
-    for (i = 0; i < n; i++) {
-      var r = hasRpm ? sr[i] : NaN;
-      var v = hasV ? kl30[i] : NaN;
-      if (!hasRpm) { raw[i] = "rec"; continue; }
-      if (!Number.isFinite(r) || r < 120) raw[i] = "off";
-      else if (r < 520 || (r < 800 && Number.isFinite(v) && v < 11.0)) raw[i] = "crank";
-      else if (r < 1300) raw[i] = "idle";
-      else raw[i] = "run";
-      if (!Number.isFinite(catchT) && (raw[i] === "idle" || raw[i] === "run")) catchT = t[i];
-    }
-
-    // First time the engine is clearly running
-    if (!Number.isFinite(catchT)) {
-      for (i = 0; i < n; i++) if (hasRpm && rpm[i] > 600) { catchT = t[i]; break; }
-    }
-
-    // Warm-up end: E50 clears, or 3.5 min after catch if we saw a start, else immediately
-    var sawStart = false;
-    for (i = 0; i < n && t[i] < 20; i++) {
-      if (raw[i] === "off" || raw[i] === "crank") { sawStart = true; break; }
-    }
-    if (!sawStart && n && raw[0] === "off") sawStart = true;
-    var warmEnd = NaN;
-    if (hasCodes && Number.isFinite(catchT)) {
-      var e50on = false;
-      for (i = 0; i < n; i++) {
-        if (code[i] === 50) e50on = true;
-        if (e50on && code[i] !== 50 && t[i] > catchT) { warmEnd = t[i]; break; }
-      }
-    }
-    if (!Number.isFinite(warmEnd) && sawStart && Number.isFinite(catchT)) warmEnd = Math.min(rec.dur, catchT + 210);
-    if (!Number.isFinite(warmEnd)) warmEnd = Number.isFinite(catchT) && sawStart ? catchT : 0;
-
-    // High-load windows: prominent rises / high peaks
-    var loads = [];
-    if (hasRpm) {
-      var peakI = 0;
-      for (i = 1; i < n - 1; i++) {
-        if (!(sr[i] >= sr[i - 1] && sr[i] >= sr[i + 1])) continue;
-        if (sr[i] < 3200) continue;
-        // look back up to 15s for the trough
-        var k = i, trough = sr[i], troughI = i;
-        while (k > 0 && t[i] - t[k] < 15) {
-          if (sr[k] < trough) { trough = sr[k]; troughI = k; }
-          k--;
-        }
-        var rise = sr[i] - trough;
-        if (rise >= 1000 || sr[i] >= 4000) {
-          var endI = i, target = trough + rise * 0.35, m = i;
-          while (m < n && t[m] - t[i] < 20) {
-            endI = m;
-            if (sr[m] <= target && t[m] - t[i] > 3) break;
-            m++;
-          }
-          var a = Math.max(0, t[troughI] - 1), b = Math.min(rec.dur, t[endI] + 1);
-          if (b - a >= 4) loads.push({ a: a, b: b, peak: sr[i], peakT: t[i], from: trough });
-          i = Math.max(i, endI);
-        }
-      }
-      // merge overlapping load windows
-      loads.sort(function (A, B) { return A.a - B.a; });
-      var merged = [];
-      loads.forEach(function (w) {
-        var last = merged[merged.length - 1];
-        if (last && w.a <= last.b + 2) {
-          last.b = Math.max(last.b, w.b);
-          if (w.peak > last.peak) { last.peak = w.peak; last.peakT = w.peakT; last.from = Math.min(last.from, w.from); }
-        } else merged.push({ a: w.a, b: w.b, peak: w.peak, peakT: w.peakT, from: w.from });
+  function parseBin(buf, name) {
+    var u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    if (u.length >= 5 && String.fromCharCode(u[0], u[1], u[2], u[3], u[4]) === "JRREC") {
+      if (u.length < 14) return { ok: false, error: "bad" };
+      var view = new DataView(u.buffer, u.byteOffset, u.byteLength);
+      var fmt = u[5] === 2 ? 2 : 1, jlen = view.getUint32(6, true);
+      if (jlen > 1000000 || 10 + jlen + 4 > u.length) return { ok: false, error: "bad" };
+      var meta = {};
+      try { meta = JSON.parse(new TextDecoder("utf-8").decode(u.subarray(10, 10 + jlen))) || {}; } catch (e) { return { ok: false, error: "bad" }; }
+      var nOff = 10 + jlen, n = view.getUint32(nOff, true);
+      var dataOff = nOff + 4;
+      if (!n || dataOff + n * 83 > u.length) return { ok: false, error: "bad" };
+      var phoneOff = dataOff + n * 83, phone = null;
+      if (fmt === 2 && phoneOff + n * 12 <= u.length) phone = u.buffer.slice(u.byteOffset + phoneOff, u.byteOffset + phoneOff + n * 12);
+      var carCyl = meta.car && validCyl(+meta.car.cyl) ? +meta.car.cyl : NaN;
+      return decodeRows(u.buffer.slice(u.byteOffset + dataOff, u.byteOffset + dataOff + n * 83), n, phone, {
+        name: baseName(name), fmt: fmt, cyl: validCyl(+meta.cyl) ? +meta.cyl : NaN, carCyl: carCyl,
+        startMs: Number.isFinite(+meta.start) ? +meta.start : NaN,
+        hasSpeed: meta.hasSpeed != null ? !!meta.hasSpeed : null,
+        hasMotion: meta.hasMotion != null ? !!meta.hasMotion : null,
+        marks: meta.marks || [], demo: !!meta.demo,
+        carLabel: meta.car && meta.car.label ? String(meta.car.label) : ""
       });
-      loads = merged;
     }
-    function inLoad(x) {
-      for (var k = 0; k < loads.length; k++) if (x >= loads[k].a && x < loads[k].b) return loads[k];
-      return null;
-    }
-
-    function kindAt(i) {
-      var x = t[i], lab = raw[i], load = inLoad(x);
-      if (load) return "load";
-      if (lab === "crank") return "crank";
-      if (lab === "off") return (x < (Number.isFinite(catchT) ? catchT : 30) || (hasV && rec.kl15[i] > 6)) ? "ign" : "off";
-      if (lab === "idle") {
-        if (sawStart && x < warmEnd && x >= (catchT || 0) && x < warmEnd) {
-          // idle before pull-away stays Idle; after pull-away but before warm end could still be idle at lights later — only early
-          if (x <= (catchT || 0) + 90) return "idle";
-        }
-        return "idle";
-      }
-      if (lab === "run") {
-        if (sawStart && x < warmEnd) return "warm";
-        return "cruise";
-      }
-      return lab === "rec" ? "rec" : "cruise";
-    }
-
-    // Build runs
-    var segs = [];
-    if (n) {
-      var cur = { id: kindAt(0), a: t[0], i0: 0 };
-      for (i = 1; i < n; i++) {
-        var knd = kindAt(i);
-        if (knd !== cur.id) {
-          cur.b = t[i]; cur.i1 = i;
-          segs.push(cur);
-          cur = { id: knd, a: t[i], i0: i };
-        }
-      }
-      cur.b = rec.dur; cur.i1 = n;
-      segs.push(cur);
-    }
-
-    // Merge very short segments into neighbours (keep crank and load)
-    function mergeShort() {
-      var out = [], k;
-      for (k = 0; k < segs.length; k++) {
-        var s = segs[k], len = s.b - s.a;
-        var keepShort = s.id === "crank" || s.id === "load";
-        if (!keepShort && len < 2 && out.length) {
-          out[out.length - 1].b = s.b;
-          out[out.length - 1].i1 = s.i1;
-        } else if (!keepShort && len < 2 && k + 1 < segs.length) {
-          segs[k + 1].a = s.a;
-          segs[k + 1].i0 = s.i0;
-        } else if (out.length && out[out.length - 1].id === s.id) {
-          out[out.length - 1].b = s.b;
-          out[out.length - 1].i1 = s.i1;
-        } else out.push(s);
-      }
-      segs = out;
-    }
-    mergeShort(); mergeShort();
-
-    // Error overlays (real faults, plus E50 as a warm-up hint)
-    var overlays = [], evLamps = [];
-    if (hasCodes) {
-      var oc = -2, oa = 0;
-      for (i = 0; i < n; i++) {
-        var c = code[i];
-        if (c !== oc) {
-          if (oc >= 0) overlays.push({ code: oc, a: oa, b: t[i] });
-          oc = c; oa = t[i];
-        }
-      }
-      if (oc >= 0) overlays.push({ code: oc, a: oa, b: rec.dur });
-      // drop very short flickers < 0.4s
-      overlays = overlays.filter(function (o) { return o.b - o.a >= 0.4; });
-    }
-
-    // Events
-    var events = [];
-    function ev(time, kind, title, detail) {
-      events.push({ t: time, kind: kind, title: title, detail: detail || "" });
-    }
-    // crank / catch / voltage dip
-    segs.forEach(function (s) {
-      if (s.id === "crank") {
-        ev(s.a, "start", "Engine cranking", "Starter engaged");
-        if (hasV) {
-          var st = stats(rec, "kl30", s.a, s.b);
-          if (Number.isFinite(st.min) && st.min < 11.5) ev(s.a + (s.b - s.a) * 0.45, "dip", "Battery dip", "Battery voltage fell to " + st.min.toFixed(1) + " V while cranking");
-        }
-      }
-    });
-    if (Number.isFinite(catchT)) {
-      var rCatch = lerpAt(rpm, rec, catchT);
-      ev(catchT, "start", "Engine running", "Caught at about " + Math.round(rCatch / 10) * 10 + " rpm");
-    }
-    // lamp changes
-    if (hasCodes) {
-      var prev = -1;
-      for (i = 0; i < n; i++) {
-        if (code[i] !== prev) {
-          if (code[i] === 70 || prev === 70) { /* E70 is normal with the engine off — skip */ }
-          else if (prev === 50 && code[i] !== 50) ev(t[i], "lamp", "Fault code E50 off", "Lambda sensor code cleared — the sensor is warm");
-          else if (code[i] === 50 && prev !== 50) ev(t[i], "lamp", "Fault code E50 on", "Lambda sensor — normal while the sensor warms up");
-          else if (code[i] >= 0 && isRealFault(code[i], rpm[i], t[i], catchT)) {
-            var meta = CODE_BY[code[i]] || { id: "E" + code[i], txt: "Fault code" };
-            ev(t[i], "lamp", "Fault code " + meta.id + " on", meta.txt);
-          } else if (prev >= 0 && isRealFault(prev, rpm[i], t[i], catchT) && code[i] < 0) {
-            var meta2 = CODE_BY[prev] || { id: "E" + prev, txt: "Fault code" };
-            ev(t[i], "lamp", "Fault code " + meta2.id + " off", "Cleared");
-          }
-          prev = code[i];
-        }
-      }
-    }
-    // markers
-    (rec.markers || []).forEach(function (m) {
-      ev(m.t, "marker", m.label, "Marker added on the phone");
-    });
-    // load peaks
-    loads.forEach(function (w) {
-      ev(w.peakT, "spike", "Engine speed peak", Math.round(w.peak).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " rpm");
-    });
-    events.sort(function (a, b) { return a.t - b.t || a.title.localeCompare(b.title); });
-    // de-dupe almost-same events (0.3s)
-    var ev2 = [];
-    events.forEach(function (e) {
-      var last = ev2[ev2.length - 1];
-      if (last && last.title === e.title && Math.abs(last.t - e.t) < 0.3) return;
-      ev2.push(e);
-    });
-    events = ev2;
-
-    // Decorate segments with titles, blurbs, stats
-    segs.forEach(function (s, idx) {
-      var style = COLORS[s.id] || COLORS.rec;
-      s.color = style.color;
-      s.name = style.name;
-      s.index = idx;
-      s.rpm = rec.hasRpm ? stats(rec, "rpm", s.a, s.b) : null;
-      s.duty = rec.hasDuty ? stats(rec, "duty", s.a, s.b) : null;
-      s.adv = rec.hasAdv ? stats(rec, "adv", s.a, s.b) : null;
-      s.kl30 = rec.hasVoltage ? stats(rec, "kl30", s.a, s.b) : null;
-      s.kl15 = rec.hasVoltage ? stats(rec, "kl15", s.a, s.b) : null;
-      s.burn = rec.hasSpark ? stats(rec, "burn", s.a, s.b) : null;
-      s.dwell = rec.hasSpark ? stats(rec, "dwell", s.a, s.b) : null;
-      s.happen = narrate(s, rec, catchT);
-      s.blurb = blurb(s);
-    });
-
-    return { segments: segs, events: events, overlays: overlays, catchT: catchT, warmEnd: warmEnd, loads: loads };
+    var len = u.byteLength == null ? u.length : u.length;
+    var ab = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
+    var n2 = len % 95 === 0 ? len / 95 : 0, n1 = len % 83 === 0 ? len / 83 : 0;
+    var use2 = n2 >= 1 && rawOk(ab, n2) && (n1 === 0 || phoneSane(ab, n2));
+    if (use2) return decodeRows(ab.slice(0, n2 * 83), n2, ab.slice(n2 * 83), { name: baseName(name), fmt: 2, startMs: NaN });
+    if (n1 >= 1 && rawOk(ab, n1)) return decodeRows(ab.slice(0, n1 * 83), n1, null, { name: baseName(name), fmt: 1, startMs: NaN });
+    return { ok: false, error: "bad" };
+  }
+  function baseName(name) { var s = String(name || "Recording").replace(/\.[^.\/\\]+$/, ""); return s || "Recording"; }
+  function looksText(u) {
+    if (u.length >= 5 && String.fromCharCode(u[0], u[1], u[2], u[3], u[4]) === "JRREC") return false;
+    var i0 = u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF ? 3 : 0, n = Math.min(u.length, 512), odd = 0, i, c;
+    for (i = i0; i < n; i++) { c = u[i]; if (c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127)) continue; odd++; }
+    return odd <= Math.max(1, (n - i0) * 0.08);
+  }
+  function failText(error) {
+    if (error === "empty") return "This recording is empty.";
+    return "This file does not look like a recording saved from the app. In Jetronic Reader Pro, open Settings, choose the recording, and tap Save CSV.";
   }
 
-  function thou(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-  function fmt1(v) { return Number.isFinite(v) ? (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)) : "—"; }
-
-  function blurb(s) {
-    if (s.id === "ign") return "Ignition on, engine still off.";
-    if (s.id === "off") return "Engine not running.";
-    if (s.id === "crank") {
-      var dip = s.kl30 && Number.isFinite(s.kl30.min) ? " Battery dipped to " + s.kl30.min.toFixed(1) + " V." : "";
-      return "Starter for " + Math.max(1, Math.round(s.b - s.a)) + " seconds." + dip;
-    }
-    if (s.id === "idle") return "Idle around " + (s.rpm && Number.isFinite(s.rpm.avg) ? thou(s.rpm.avg) : "—") + " rpm.";
-    if (s.id === "warm") return "Gentle driving after a cold start, while the engine warms up.";
-    if (s.id === "load") return "Revs climbed to " + (s.rpm && Number.isFinite(s.rpm.max) ? thou(s.rpm.max) : "—") + " rpm.";
-    if (s.id === "cruise") return "Steady driving" + (s.rpm && Number.isFinite(s.rpm.avg) ? " at about " + thou(s.rpm.avg) + " rpm." : ".");
-    return "This part of the recording.";
-  }
-
-  function narrate(s, rec, catchT) {
-    var parts = [], rpm = s.rpm, duty = s.duty, adv = s.adv, kl = s.kl30;
-    if (s.id === "ign") {
-      parts.push("Ignition was on and the engine was not turning yet.");
-      if (s.kl15 && Number.isFinite(s.kl15.avg)) parts.push("Ignition voltage (KL15) was " + s.kl15.avg.toFixed(1) + " V.");
-      parts.push("Fault code E70 (crankshaft sensor) is normal here.");
-    } else if (s.id === "off") {
-      parts.push("The engine was not running during this stretch.");
-    } else if (s.id === "crank") {
-      parts.push("The starter was engaged for " + Math.max(1, Math.round(s.b - s.a)) + " seconds.");
-      if (kl && Number.isFinite(kl.min)) parts.push("Battery voltage (KL30) dipped to " + kl.min.toFixed(1) + " V, which is normal while cranking.");
-      parts.push("The engine then caught and charging voltage began to rise.");
-    } else if (s.id === "idle") {
-      parts.push("The engine idled at about " + (rpm && Number.isFinite(rpm.avg) ? thou(rpm.avg) : "—") + " rpm.");
-      if (duty && Number.isFinite(duty.avg)) parts.push("Duty sat near " + duty.avg.toFixed(0) + "%.");
-      if (kl && Number.isFinite(kl.avg)) parts.push("Battery voltage held at " + kl.avg.toFixed(1) + " V.");
-    } else if (s.id === "warm") {
-      parts.push("You pulled away and drove gently while the engine warmed.");
-      if (rpm && Number.isFinite(rpm.min) && Number.isFinite(rpm.max)) parts.push("Revs stayed between " + thou(rpm.min) + " and " + thou(rpm.max) + " rpm.");
-      parts.push("Fault code E50 (lambda sensor) is common in this phase, until the sensor is warm.");
-    } else if (s.id === "load") {
-      if (rpm && Number.isFinite(rpm.min) && Number.isFinite(rpm.max)) {
-        parts.push("The engine rose from about " + thou(rpm.min) + " rpm to a peak of " + thou(rpm.max) + " rpm.");
-      } else parts.push("A burst of high revs.");
-      if (duty && Number.isFinite(duty.max)) parts.push("Duty climbed to " + duty.max.toFixed(0) + "%.");
-      if (adv && Number.isFinite(adv.max)) parts.push("Advance followed the revs and peaked at " + adv.max.toFixed(0) + "°.");
-      if (kl && Number.isFinite(kl.avg)) parts.push("Battery voltage held at " + kl.avg.toFixed(1) + " V.");
-      parts.push("No new fault codes came on in this stretch.");
-    } else if (s.id === "cruise") {
-      if (rpm && Number.isFinite(rpm.avg)) parts.push("A steady stretch at about " + thou(rpm.avg) + " rpm.");
-      else parts.push("A steady stretch of driving.");
-      if (duty && Number.isFinite(duty.avg)) parts.push("Duty moved around " + duty.avg.toFixed(0) + "% as the mixture was trimmed.");
-      if (kl && Number.isFinite(kl.avg)) parts.push("Battery voltage held at " + kl.avg.toFixed(1) + " V.");
-    } else {
-      parts.push("This is a recorded stretch of the drive.");
-    }
-    return parts.join(" ");
-  }
-
-  global.PBSeg = {
-    CODES: CODES, CODE_BY: CODE_BY, COLORS: COLORS,
-    analyse: analyse, stats: stats, atTime: atTime, lowerBound: lowerBound, lerpAt: lerpAt,
-    isRealFault: isRealFault, thou: thou
-  };
-})(window);
-
-/* Canvas charts with min/max downsampling so large recordings stay smooth. */
-(function (global) {
-  function lowerBound(t, n, x) {
-    var lo = 0, hi = n;
-    while (lo < hi) {
-      var mid = (lo + hi) >> 1;
-      if (t[mid] < x) lo = mid + 1; else hi = mid;
-    }
-    return lo;
-  }
-
-  function envelope(t, y, n, t0, t1, w) {
-    var ck = n + "," + t0 + "," + t1 + "," + w;
-    if (y && y._ck === ck) return y._cv;
-    var mn = new Float32Array(w), mx = new Float32Array(w), ok = new Uint8Array(w);
-    var i, col, v, span = t1 - t0;
-    for (i = 0; i < w; i++) { mn[i] = Infinity; mx[i] = -Infinity; }
-    if (span <= 0 || w <= 0 || !y) return { min: mn, max: mx, ok: ok };
-    i = lowerBound(t, n, t0);
-    if (i > 0) i--;
-    for (; i < n; i++) {
-      if (t[i] > t1) break;
-      if (t[i] < t0) continue;
-      col = ((t[i] - t0) / span * w) | 0;
-      if (col < 0 || col >= w) continue;
-      v = y[i];
-      if (!Number.isFinite(v)) continue;
-      if (v < mn[col]) mn[col] = v;
-      if (v > mx[col]) mx[col] = v;
-      ok[col] = 1;
-    }
-    var out = { min: mn, max: mx, ok: ok };
-    if (y) { y._ck = ck; y._cv = out; }
-    return out;
-  }
-
-  function sizeCanvas(canvas, cssW, cssH) {
-    var dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
-    var w = Math.max(1, Math.round(cssW)), h = Math.max(1, Math.round(cssH));
-    if (canvas._cssW !== w || canvas._cssH !== h || canvas._dpr !== dpr) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
-      canvas._cssW = w; canvas._cssH = h; canvas._dpr = dpr;
-    }
-    var ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx: ctx, w: w, h: h, dpr: dpr };
-  }
-
-  function yOf(v, ymin, ymax, top, ph) {
-    return top + (1 - (v - ymin) / (ymax - ymin || 1)) * ph;
-  }
-
-  function drawLane(canvas, opt) {
-    var cssW = opt.w, cssH = opt.h;
-    var box = sizeCanvas(canvas, cssW, cssH);
-    var ctx = box.ctx, w = box.w, h = box.h;
-    ctx.clearRect(0, 0, w, h);
-    var padL = opt.padL != null ? opt.padL : 48;
-    var padR = opt.padR != null ? opt.padR : 64;
-    var padT = opt.padT != null ? opt.padT : 8;
-    var padB = opt.padB != null ? opt.padB : (opt.axis ? 22 : 6);
-    var pw = w - padL - padR, ph = h - padT - padB;
-    if (pw < 8 || ph < 8) return;
-    var t0 = opt.t0, t1 = opt.t1, ymin = opt.ymin, ymax = opt.ymax;
-    var rec = opt.rec;
-
-    if (opt.bg) { ctx.fillStyle = opt.bg; ctx.fillRect(0, 0, w, h); }
-
-    // selection
-    if (opt.sel && opt.sel[1] > t0 && opt.sel[0] < t1) {
-      var sa = padL + (Math.max(opt.sel[0], t0) - t0) / (t1 - t0) * pw;
-      var sb = padL + (Math.min(opt.sel[1], t1) - t0) / (t1 - t0) * pw;
-      ctx.fillStyle = opt.selFill || "rgba(255,154,60,.14)";
-      ctx.fillRect(sa, padT, Math.max(1, sb - sa), ph);
-    }
-    // bands / overlays
-    (opt.bands || []).forEach(function (b) {
-      if (b.b <= t0 || b.a >= t1) return;
-      var a = padL + (Math.max(b.a, t0) - t0) / (t1 - t0) * pw;
-      var bb = padL + (Math.min(b.b, t1) - t0) / (t1 - t0) * pw;
-      ctx.fillStyle = b.fill;
-      ctx.fillRect(a, padT, Math.max(1, bb - a), ph);
-    });
-
-    // grid
-    var ticks = opt.yTicks == null ? 2 : opt.yTicks;
-    var i, yv, y, lbl;
-    ctx.lineWidth = 1;
-    ctx.font = (opt.tickSize || 10) + "px " + (opt.font || "RW Inter,sans-serif");
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    if (ticks > 0) {
-      for (i = 0; i <= ticks; i++) {
-        yv = ymin + (ymax - ymin) * i / ticks;
-        y = yOf(yv, ymin, ymax, padT, ph);
-        ctx.strokeStyle = opt.grid || "rgba(255,255,255,.07)";
-        ctx.beginPath(); ctx.moveTo(padL, y + 0.5); ctx.lineTo(padL + pw, y + 0.5); ctx.stroke();
-        ctx.fillStyle = opt.tickFill || "#7a7a72";
-        lbl = opt.yFmt ? opt.yFmt(yv) : String(Math.round(yv));
-        ctx.fillText(lbl, padL - 8, y);
-      }
-    }
-
-    var traces = opt.traces || [{ key: opt.key, color: opt.color, fill: opt.fill, width: opt.sw || 2 }];
-    traces.forEach(function (tr) {
-      var arr = rec[tr.key];
-      if (!arr) return;
-      var env = envelope(rec.t, arr, rec.n, t0, t1, Math.max(1, pw | 0));
-      var col, x, y1, y2, mid, started;
-      if (tr.fill) {
-        ctx.fillStyle = tr.fill;
-        ctx.beginPath();
-        started = false;
-        for (col = 0; col < env.ok.length; col++) {
-          if (!env.ok[col]) { if (started) { ctx.lineTo(padL + col, padT + ph); started = false; } continue; }
-          x = padL + col + 0.5;
-          y1 = yOf(env.max[col], ymin, ymax, padT, ph);
-          if (!started) { ctx.moveTo(x, padT + ph); ctx.lineTo(x, y1); started = true; }
-          else ctx.lineTo(x, y1);
-        }
-        if (started) ctx.lineTo(padL + env.ok.length, padT + ph);
-        ctx.closePath();
-        ctx.fill();
-      }
-      // envelope stroke (min to max per pixel) + midline
-      ctx.strokeStyle = tr.color || "#ffb000";
-      ctx.lineWidth = tr.width || 2;
-      ctx.setLineDash(tr.dash || []);
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      started = false;
-      var lastCol = -1e9, spc = (t1 - t0) / Math.max(1, env.ok.length), gapS = opt.gapSec != null ? opt.gapSec : 0.6;
-      for (col = 0; col < env.ok.length; col++) {
-        if (!env.ok[col]) continue;
-        if (started && (col - lastCol - 1) * spc > gapS) started = false;
-        lastCol = col;
-        x = padL + col + 0.5;
-        mid = yOf((env.min[col] + env.max[col]) / 2, ymin, ymax, padT, ph);
-        y1 = yOf(env.max[col], ymin, ymax, padT, ph);
-        y2 = yOf(env.min[col], ymin, ymax, padT, ph);
-        if (Math.abs(y2 - y1) >= 1.2) {
-          ctx.moveTo(x, y1);
-          ctx.lineTo(x, y2);
-          started = false;
-        }
-        if (!started) { ctx.moveTo(x, mid); started = true; }
-        else ctx.lineTo(x, mid);
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-    });
-
-    // markers
-    (opt.markers || []).forEach(function (m) {
-      if (m.t < t0 || m.t > t1) return;
-      var x = padL + (m.t - t0) / (t1 - t0) * pw;
-      ctx.strokeStyle = opt.markerLine || "rgba(255,255,255,.28)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(x + 0.5, padT); ctx.lineTo(x + 0.5, padT + ph); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = opt.markerFill || "#f0f0ea";
-      ctx.beginPath();
-      ctx.moveTo(x, padT);
-      ctx.lineTo(x - 4.5, padT - 6);
-      ctx.lineTo(x + 4.5, padT - 6);
-      ctx.closePath();
-      ctx.fill();
-    });
-
-    // cursor
-    if (opt.cursor != null && opt.cursor >= t0 && opt.cursor <= t1) {
-      var cx = padL + (opt.cursor - t0) / (t1 - t0) * pw;
-      ctx.strokeStyle = opt.cursorColor || "#ff5a3a";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(cx + 0.5, padT - 1); ctx.lineTo(cx + 0.5, padT + ph + 1); ctx.stroke();
-      if (opt.cursorVal != null && Number.isFinite(opt.cursorVal)) {
-        var cy = yOf(opt.cursorVal, ymin, ymax, padT, ph);
-        ctx.fillStyle = opt.cursorColor || "#ff5a3a";
-        ctx.beginPath(); ctx.arc(cx, cy, 3.6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = opt.cursorRing || "#140c00"; ctx.lineWidth = 1; ctx.stroke();
-      }
-    }
-
-    // right-hand value
-    if (opt.valueText) {
-      ctx.font = "600 " + (opt.valueSize || 13) + "px " + (opt.font || "RW Inter,sans-serif");
-      ctx.fillStyle = opt.valueFill || "#f4f4f0";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(opt.valueText, padL + pw + 8, padT + ph / 2);
-    }
-
-    if (opt.axis) {
-      var xt = opt.xTicks || 8;
-      ctx.font = "10px " + (opt.font || "RW Inter,sans-serif");
-      ctx.fillStyle = opt.tickFill || "#7a7a72";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      for (i = 0; i <= xt; i++) {
-        var tv = t0 + (t1 - t0) * i / xt;
-        var xx = padL + (tv - t0) / (t1 - t0) * pw;
-        ctx.fillText(opt.xFmt ? opt.xFmt(tv) : fmtTime(tv), xx, h - 5);
-      }
-    }
-
-    if (opt.frame) { ctx.strokeStyle = opt.frame; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeRect(padL + 0.5, padT + 0.5, pw - 1, ph - 1); }
-    canvas._plot = { padL: padL, padR: padR, padT: padT, padB: padB, pw: pw, ph: ph, t0: t0, t1: t1, w: w, h: h };
-  }
-
-  function timeAt(canvas, clientX) {
-    var r = canvas.getBoundingClientRect();
-    var p = canvas._plot;
-    if (!p) return NaN;
-    var x = (clientX - r.left) / (r.width || 1) * p.w;
-    var u = (x - p.padL) / (p.pw || 1);
-    return p.t0 + clamp(u, 0, 1) * (p.t1 - p.t0);
-  }
-
-  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  function fmtTime(sec, tenths) {
-    sec = Math.max(0, sec);
-    var sign = "";
-    var h = Math.floor(sec / 3600);
-    var m = Math.floor((sec % 3600) / 60);
-    var s = sec - h * 3600 - m * 60;
-    var mm = (h ? (h + ":") : "") + (h ? String(m).padStart(2, "0") : String(m));
-    if (tenths) return mm + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
-    return mm + ":" + String(Math.floor(s)).padStart(2, "0");
-  }
-  function padTime(sec, tenths) {
-    sec = Math.max(0, sec);
-    var h = Math.floor(sec / 3600);
-    var m = Math.floor((sec % 3600) / 60);
-    var s = sec - h * 3600 - m * 60;
-    var core = String(m).padStart(2, "0") + ":" + (tenths ? (s < 10 ? "0" : "") + s.toFixed(1) : String(Math.floor(s)).padStart(2, "0"));
-    return h ? h + ":" + core : core;
-  }
-
-  global.PBChart = {
-    envelope: envelope, sizeCanvas: sizeCanvas, drawLane: drawLane,
-    timeAt: timeAt, lowerBound: lowerBound, fmtTime: fmtTime, padTime: padTime, clamp: clamp
-  };
-})(window);
-
-/* Printed-instrument style dials (same drawing as the live page). */
-(function (global) {
-  var FONT = "Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif";
-  var SPECS = {
-    rpm: { h: "Engine speed", u: "rpm", min: 0, max: 7000, major: 1000, minor: 5, fmt: function (v) { return v / 1000; }, zones: [[6000, 7000, "#c62828"]], title: "rpm × 1000", dec: 0 },
-    duty: { h: "Duty cycle", u: "%", min: 0, max: 100, major: 10, minor: 5, labelEvery: 2, zones: [[0, 10, "#d98e04"], [90, 100, "#d98e04"]], title: "%", dec: 1 },
-    adv: { h: "Ignition advance", u: "°", uh: "degrees", min: 0, max: 50, major: 5, minor: 5, labelEvery: 2, title: "degrees", dec: 1 },
-    kl30: { h: "Battery voltage", u: "V", min: 8, max: 16, major: 1, minor: 5, zones: [[8, 11, "#c62828"], [11, 11.5, "#d98e04"], [11.5, 14.8, "#2e7d32"], [14.8, 15.4, "#d98e04"], [15.4, 16, "#c62828"]], title: "volts", dec: 2 }
-  };
-  function face(o) {
+  /* ---------- gauges ---------- */
+  function proDial(o) {
     var cx = 100, cy = 100, R = 97, r0 = R - 9, a0 = 135, sw = 270;
     function pt(r, a) { var t = a * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
-    function f2(n) { return n.toFixed(2); }
     function arc(r, a1, a2) { var p = pt(r, a1), q = pt(r, a2); return "M" + f2(p[0]) + " " + f2(p[1]) + "A" + r + " " + r + " 0 " + ((a2 - a1) > 180 ? 1 : 0) + " 1 " + f2(q[0]) + " " + f2(q[1]); }
-    function A(v) { return a0 + (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min) * sw; }
-    var s = ['<svg viewBox="0 0 200 200" font-family="' + FONT + '" role="img" aria-label="' + o.h + '">'];
-    s.push('<circle cx="100" cy="100" r="' + R + '" fill="#fff" stroke="#9aa2ac"/><circle cx="100" cy="100" r="' + (R - 3) + '" fill="none" stroke="#e1e4e8"/>');
-    (o.zones || []).forEach(function (z) { s.push('<path d="' + arc(r0 - 2.5, A(z[0]), A(z[1])) + '" fill="none" stroke="' + z[2] + '" stroke-width="5"/>'); });
-    s.push('<path d="' + arc(r0, a0, a0 + sw) + '" fill="none" stroke="#2a2f36"/>');
-    var fs = 12, step = o.major / o.minor, nt = Math.round((o.max - o.min) / step);
-    for (var i = 0; i <= nt; i++) {
-      var v = o.min + i * step, maj = i % o.minor === 0, half = !maj && o.minor % 2 === 0 && i % (o.minor / 2) === 0;
-      var len = maj ? 13 : half ? 9 : 6, a = A(v), p = pt(r0, a), q = pt(r0 - len, a);
-      s.push('<line x1="' + f2(p[0]) + '" y1="' + f2(p[1]) + '" x2="' + f2(q[0]) + '" y2="' + f2(q[1]) + '" stroke="#1d232b" stroke-width="' + (maj ? 1.8 : 1) + '"/>');
-      if (maj && Math.round((v - o.min) / o.major) % (o.labelEvery || 1) === 0) {
-        var tp = pt(r0 - len - fs * 0.95, a);
-        s.push('<text x="' + f2(tp[0]) + '" y="' + f2(tp[1] + fs * 0.36) + '" font-size="' + fs + '" text-anchor="middle" fill="#1d232b">' + (o.fmt ? o.fmt(v) : +v.toFixed(3)) + "</text>");
+    o.A = function (v) { return a0 + (clamp(v, o.min, o.max) - o.min) / (o.max - o.min) * sw; };
+    var s = ['<svg viewBox="0 0 200 200" font-family="' + C.font + '" role="img" aria-label="' + o.h + '">'];
+    s.push('<circle cx="100" cy="100" r="' + R + '" fill="' + C.face + '" stroke="' + C.rim + '"/><circle cx="100" cy="100" r="' + (R - 3) + '" fill="none" stroke="' + C.rim2 + '"/>');
+    o.z.forEach(function (z) { s.push('<path d="' + arc(r0 - 4, o.A(z[0]), o.A(z[1])) + '" fill="none" stroke="' + C[z[2]] + '" stroke-width="8"/>'); });
+    s.push('<path d="' + arc(r0, a0, a0 + sw) + '" fill="none" stroke="' + C.arc + '"/>');
+    var step = o.major / o.minor, nt = Math.round((o.max - o.min) / step), i;
+    for (i = 0; i <= nt; i++) {
+      var v = o.min + i * step, maj = i % o.minor === 0, len = maj ? 13 : 6, a = o.A(v), p = pt(r0, a), q = pt(r0 - len, a);
+      s.push('<line x1="' + f2(p[0]) + '" y1="' + f2(p[1]) + '" x2="' + f2(q[0]) + '" y2="' + f2(q[1]) + '" stroke="' + C.tick + '" stroke-width="' + (maj ? 1.8 : 1) + '"/>');
+      if (maj && Math.round((v - o.min) / o.major) % o.lab === 0) { var tp = pt(r0 - len - 13, a); s.push('<text x="' + f2(tp[0]) + '" y="' + f2(tp[1] + 5) + '" font-size="14.5" font-weight="600" text-anchor="middle" fill="' + C.num + '">' + (o.fmt ? o.fmt(v) : +v.toFixed(2)) + "</text>"); }
+    }
+    s.push('<text x="100" y="131" font-size="10.5" text-anchor="middle" fill="' + C.sub + '">' + o.title + "</text>");
+    s.push('<g class="nd" style="transform-origin:100px 100px;transform:rotate(' + a0 + 'deg)"><polygon points="85,0 0,-4.4 -18,0 0,4.4" transform="translate(100 100)" fill="' + C.needle + '"/></g>');
+    s.push('<circle cx="100" cy="100" r="9" fill="' + C.hub + '"/><circle cx="100" cy="100" r="3" fill="' + C.hub2 + '"/></svg>');
+    return s.join("");
+  }
+  function buildGauges() {
+    $("gauges").innerHTML = GAUGES.map(function (o) {
+      return '<div class="panel gcard" id="gc-' + o.id + '"><div class="ph">' + o.h + '<span class="sp"></span><span class="st"><span class="led"></span><span class="zt"></span></span></div><div class="pb"><div class="face">' + proDial(o) + '</div></div></div>';
+    }).join("");
+    var gb = GBY.k30, svg = $("gc-k30").querySelector("svg"), main = svg.querySelector(".nd");
+    var rot0 = 'style="transform-origin:100px 100px;transform:rotate(' + gb.A(gb.min).toFixed(2) + 'deg)"';
+    main.insertAdjacentHTML("beforebegin", '<g class="nd2" ' + rot0 + '><polygon points="85,0 0,-4.4 -18,0 0,4.4" transform="translate(100 100)" fill="#8a94a1" opacity=".9"/></g>');
+    svg.insertAdjacentHTML("beforeend", '<text x="100" y="146" font-size="9" font-weight="600" letter-spacing="1" text-anchor="middle" fill="#5b6472"><tspan fill="#1d232b">KL30</tspan>  ·  <tspan fill="#8a94a1">KL15</tspan></text>');
+    GAUGES.forEach(function (o) {
+      var el = $("gc-" + o.id);
+      o.nd = el.querySelector(".nd"); o.nd2 = el.querySelector(".nd2"); o.vb = null;
+      var face = el.querySelector(".face");
+      var ro = document.createElement("div"); ro.className = "ro"; ro.innerHTML = "<b>—</b><u>" + o.u + "</u>"; face.appendChild(ro);
+      o.vb = ro.querySelector("b"); o.led = el.querySelector(".led"); o.zt = el.querySelector(".zt"); o.lastA = null; o.lastA2 = null; o.lastTxt = null;
+    });
+    orderGauges();
+  }
+  function orderGauges() { var ph = layout() === "phone"; GAUGES.forEach(function (o) { var el = $("gc-" + o.id); if (el) el.style.order = ph ? o.ph : o.tab; }); }
+  function setNeedle(nd, store, key, a) { if (!nd) return; if (store[key] == null || Math.abs(a - store[key]) > 0.05) { nd.style.transform = "rotate(" + a.toFixed(2) + "deg)"; store[key] = a; } }
+  function setGauge(o, v) {
+    var txt = Number.isFinite(v) ? fmt(v, o.d) : "—";
+    if (o.lastTxt !== txt) { o.vb.textContent = txt; o.lastTxt = txt; }
+    setNeedle(o.nd, o, "lastA", o.A(Number.isFinite(v) ? v : o.min));
+    var z = zoneOf(o, v), zt = ZTXT[z];
+    if (o.id === "rpm" && Number.isFinite(v)) { if (v <= 0) { z = "off"; zt = "Stopped"; } else if (v < 600) { z = "warn"; zt = "Low"; } else zt = "Running"; }
+    if (o.led._z !== z) { o.led.className = "led " + (z === "na" || z === "off" ? "" : z); o.led._z = z; }
+    setTxt(o.zt, zt);
+  }
+
+  /* ---------- charts ---------- */
+  function buildLegends() {
+    Array.prototype.forEach.call(document.querySelectorAll(".lg[data-lg]"), function (el) {
+      el.innerHTML = el.getAttribute("data-lg").split(",").map(function (x) { var p = x.split(":"); return '<span><i style="background:' + C[p[0]] + '"></i>' + esc(p[1]) + "</span>"; }).join("");
+    });
+  }
+  function drawChart(cv, win, ser, marks) {
+    if (!PB || !cv) return;
+    var host = cv.parentNode, W = host.clientWidth, H = host.clientHeight;
+    if (W < 20 || H < 20) return;
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    var c = cv.getContext("2d"), rows = PB.rows, tNow = PB.cur * 1000, t0 = tNow - win * 1000;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    var hasR = ser.some(function (s) { return s.ax === "r"; }), pl = 44, pr = hasR ? 42 : 10, pt = 8, pb = 18, w = W - pl - pr, h = H - pt - pb;
+    if (w < 20 || h < 10) return;
+    var i0 = Math.max(0, lbT(rows, t0) - 1), i1 = lbT(rows, tNow + 1);
+    ser.forEach(function (s) { s.lo = s.min; s.hi = s.max; });
+    var au = ser.filter(function (s) { return s.auto; });
+    if (au.length) {
+      var mn = Infinity, mx = -Infinity, i;
+      for (i = i0; i < i1; i++) au.forEach(function (s) { var v = rows[i][s.k]; if (Number.isFinite(v)) { if (v < mn) mn = v; if (v > mx) mx = v; } });
+      if (!Number.isFinite(mn)) { mn = au[0].min; mx = au[0].max; }
+      var lo = Math.floor((mn - 0.2) * 5) / 5, hi = Math.ceil((mx + 0.2) * 5) / 5;
+      if (hi - lo < 0.8) { var mid = (hi + lo) / 2; lo = Math.floor((mid - 0.4) * 5) / 5; hi = lo + 0.8; }
+      au.forEach(function (s) { s.lo = lo; s.hi = hi; });
+    }
+    ser.forEach(function (s) {
+      if (s.k !== "rpm" && s.k !== "spd") return;
+      var m = 0, i; for (i = i0; i < i1; i++) { var v = rows[i][s.k]; if (v > m) m = v; }
+      if (s.k === "rpm") s.hi = Math.max(3000, Math.ceil(m / 1000) * 1000);
+      else s.hi = Math.max(120, Math.ceil(m / 20) * 20);
+    });
+    c.font = "11px " + C.font; c.lineWidth = 1;
+    var L = ser.filter(function (s) { return s.ax !== "r"; })[0], R = ser.filter(function (s) { return s.ax === "r"; })[0], g;
+    for (g = 0; g <= 4; g++) {
+      var y = Math.round(pt + h * g / 4) + 0.5;
+      c.strokeStyle = C.grid; c.beginPath(); c.moveTo(pl, y); c.lineTo(pl + w, y); c.stroke();
+      if (g % 2 === 0) {
+        c.fillStyle = C.txt; c.textAlign = "right"; c.textBaseline = "middle";
+        if (L) c.fillText(fmt(L.hi - (L.hi - L.lo) * g / 4, L.dp || 0), pl - 4, y);
+        if (R) { c.textAlign = "left"; c.fillStyle = C[R.k]; c.fillText(fmt(R.hi - (R.hi - R.lo) * g / 4, R.dp || 0) + (R.unit || ""), pl + w + 4, y); }
       }
     }
-    s.push('<text x="100" y="160" font-size="10.5" text-anchor="middle" fill="#5d6672">' + o.title + "</text>");
-    s.push('<g class="needle" style="transform-origin:100px 100px;transform:rotate(' + a0 + 'deg)"><polygon points="85,0 0,-4.4 -18,0 0,4.4" transform="translate(100 100)" fill="#1d232b"/></g>');
-    s.push('<circle cx="100" cy="100" r="9" fill="#3a414b"/><circle cx="100" cy="100" r="3" fill="#c9ced4"/></svg>');
-    return { html: s.join(""), A: A };
-  }
-  function thou(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-  // mount a dial into host; panel = true wraps it in a titled panel
-  function mount(host, key, panel) {
-    var o = SPECS[key], f = face(o);
-    host.innerHTML = (panel ? '<div class="ph">' + o.h + '<span class="sp"></span><span class="sub">' + (o.uh || o.u) + '</span></div><div class="pb dialbox">' : '<div class="dialbox small"><div class="dl">' + o.h + "</div>") +
-      '<div class="face">' + f.html + '</div><div class="ro-box"><b class="num">—</b><span>' + o.u + "</span></div></div>";
-    return { o: o, A: f.A, nd: host.querySelector(".needle"), vb: host.querySelector(".ro-box b"), box: host.querySelector(".ro-box"), last: null };
-  }
-  function set(d, v) {
-    var ok = Number.isFinite(v), key = ok ? v.toFixed(d.o.dec) : "—";
-    if (d.last === key) return;
-    d.last = key;
-    d.nd.style.transform = "rotate(" + d.A(ok ? v : d.o.min).toFixed(2) + "deg)";
-    d.vb.textContent = ok ? (d.o.dec === 0 ? thou(v) : v.toFixed(d.o.dec)) : "—";
-    if (d.o === SPECS.kl30) d.box.classList.toggle("warn", ok && (v < 11.5 || v > 14.8));
-  }
-  global.ProDial = { SPECS: SPECS, mount: mount, set: set, FONT: FONT };
-})(window);
-
-/* Drive playback (workshop theme): summary + replay, one playhead. */
-window.__pbErrors = [];
-window.addEventListener("error", function (e) { window.__pbErrors.push(String((e && e.message) || e)); });
-window.addEventListener("unhandledrejection", function (e) { window.__pbErrors.push(String((e && e.reason) || e)); });
-(function () {
-  function $(id) { return document.getElementById(id); }
-  function on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); }
-  var FONT = ProDial.FONT;
-
-  // section colours: shades of the accent blue and greys
-  var SEG_STYLE = {
-    ign: ["#dfe2e6", "#1d232b"], off: ["#e9ebee", "#1d232b"], rec: ["#e9ebee", "#1d232b"], crank: ["#a3acb7", "#1d232b"],
-    idle: ["#c8d7e6", "#1d232b"], warm: ["#9db9d6", "#1d232b"], cruise: ["#5f88b3", "#ffffff"], load: ["#244f80", "#ffffff"]
-  };
-  Object.keys(SEG_STYLE).forEach(function (k) { if (PBSeg.COLORS[k]) PBSeg.COLORS[k].color = SEG_STYLE[k][0]; });
-  function segText(s) { return (SEG_STYLE[s.id] || SEG_STYLE.rec)[1]; }
-
-  var rec = null, analysis = null;
-  var view = "story";
-  var playing = false, speed = 1, t = 0, v0 = 0, v1 = 1;
-  var selected = 0, follow = true;
-  var lastTs = 0, raf = 0;
-  var sdG = null, rpG = null, ovR = null;
-  var fileInput = $("file");
-
-  function thou(x) { return Number.isFinite(x) ? PBSeg.thou(x) : "—"; }
-  function f(v, d) { return Number.isFinite(v) ? v.toFixed(d) : "—"; }
-  function pt(x, tenths) { return PBChart.padTime(x, tenths); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
-  function setTxt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
-  function setHtml(el, h) { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } }
-
-  function toast(msg) {
-    var el = $("toast");
-    el.textContent = msg; el.hidden = false;
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.hidden = true; }, 5000);
-  }
-  function clampT(x) { return rec ? PBChart.clamp(x, 0, rec.dur) : 0; }
-
-  function recAt(time) {
-    if (!rec) return {};
-    var i = PBSeg.lowerBound(rec.t, rec.n, time);
-    if (i <= 0) i = 0;
-    if (i >= rec.n) i = rec.n - 1;
-    var j = (i > 0 && (i >= rec.n || Math.abs(rec.t[i - 1] - time) < Math.abs((rec.t[i] || 0) - time) + 1e-9)) ? i - 1 : i;
-    var a = j, b = Math.min(rec.n - 1, j + 1), u = 0;
-    if (b !== a && rec.t[b] !== rec.t[a]) u = PBChart.clamp((time - rec.t[a]) / (rec.t[b] - rec.t[a]), 0, 1);
-    function lerp(arr) {
-      var va = arr[a], vb = arr[b];
-      if (!Number.isFinite(va)) return vb;
-      if (!Number.isFinite(vb)) return va;
-      return va + (vb - va) * u;
+    c.textAlign = "center"; c.textBaseline = "alphabetic";
+    for (var k = 0; k <= 6; k++) {
+      var x = Math.round(pl + w * k / 6) + 0.5, tt = t0 + win * 1000 * k / 6;
+      c.strokeStyle = C.grid; c.beginPath(); c.moveTo(x, pt); c.lineTo(x, pt + h); c.stroke();
+      c.fillStyle = C.txt; c.textAlign = k === 0 ? "left" : k === 6 ? "right" : "center";
+      c.fillText(tt < 0 ? "" : hms(tt / 1000), x, H - 4);
     }
-    return {
-      i: a,
-      rpm: rec.hasRpm ? lerp(rec.rpm) : NaN,
-      duty: rec.hasDuty ? lerp(rec.duty) : NaN,
-      adv: rec.hasAdv ? lerp(rec.adv) : NaN,
-      kl15: rec.hasVoltage ? lerp(rec.kl15) : NaN,
-      kl30: rec.hasVoltage ? lerp(rec.kl30) : NaN,
-      burn: rec.hasSpark ? lerp(rec.burn) : NaN,
-      dwell: rec.hasSpark ? lerp(rec.dwell) : NaN,
-      burnV: rec.hasSpark ? lerp(rec.burnV) : NaN,
-      sparks: rec.hasSpark ? rec.sparks[a] : NaN,
-      code: rec.code[a]
-    };
-  }
-  function segAt(time) {
-    if (!analysis) return null;
-    var segs = analysis.segments, i, s = segs[0] || null;
-    for (i = 0; i < segs.length; i++) if (time >= segs[i].a && time < segs[i].b) { s = segs[i]; break; }
-    if (time >= rec.dur && segs.length) s = segs[segs.length - 1];
-    return s;
-  }
-  function codeMeta(c) { return PBSeg.CODE_BY[c] || { id: "E" + (c < 10 ? "0" : "") + c, tag: "Unknown code", txt: "Unknown code", amber: false }; }
-  function codesIn(a, b) {
-    var out = [];
-    (analysis.overlays || []).forEach(function (o) { if (o.b > a && o.a < b && out.indexOf(o.code) < 0) out.push(o.code); });
-    return out;
-  }
-  function realCode(o) {
-    var i = PBSeg.atTime(rec, (o.a + o.b) / 2);
-    return PBSeg.isRealFault(o.code, rec.rpm[i], o.a, analysis.catchT);
-  }
-  function codesInfo(a, b) {
-    var list = [], real = false;
-    (analysis.overlays || []).forEach(function (o) {
-      if (o.b <= a || o.a >= b) return;
-      if (list.indexOf(o.code) < 0) list.push(o.code);
-      if (realCode(o)) real = true;
+    (marks || []).forEach(function (m) {
+      if (m.t < t0 || m.t > tNow) return;
+      var x = Math.round(pl + (m.t - t0) / (win * 1000) * w) + 0.5;
+      c.strokeStyle = C.mk; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, pt); c.lineTo(x, pt + h); c.stroke(); c.setLineDash([]);
+      c.fillStyle = C.mk; c.textAlign = "left"; c.fillText(m.n, x + 3, pt + 11);
     });
-    return { list: list, real: real };
+    c.save(); c.beginPath(); c.rect(pl, pt, w, h); c.clip();
+    ser.forEach(function (s) {
+      c.strokeStyle = C[s.k]; c.lineWidth = 1.6; c.beginPath();
+      var pen = false, pt0 = -1, i;
+      for (i = i0; i < i1; i++) {
+        var r = rows[i], v = r[s.k];
+        if (!Number.isFinite(v) || (pt0 >= 0 && r.t - pt0 > 600)) pen = false;
+        pt0 = r.t;
+        if (!Number.isFinite(v)) continue;
+        var x = pl + (r.t - t0) / (win * 1000) * w, y = pt + h * (1 - (clamp(v, s.lo, s.hi) - s.lo) / (s.hi - s.lo || 1));
+        if (pen) c.lineTo(x, y); else { c.moveTo(x, y); pen = true; }
+      }
+      c.stroke();
+    });
+    c.restore();
+    c.strokeStyle = C.axis; c.lineWidth = 1; c.strokeRect(pl + 0.5, pt + 0.5, w, h);
   }
-  function codesHtml(ci) {
-    if (!ci.list.length) return '<span class="none">None</span>';
-    var cls = ci.real ? "bad" : "warn";
-    return '<span class="st ' + cls + '"><span class="led ' + cls + '"></span>' + ci.list.map(function (c) { return codeMeta(c).id; }).join(", ") + "</span>";
-  }
-  function assess(s) {
-    var ci = codesInfo(s.a, s.b);
-    if (ci.real) return ["bad", "Fault code"];
-    var running = s.id !== "ign" && s.id !== "off" && s.id !== "crank";
-    if (s.kl30 && running && Number.isFinite(s.kl30.min) && (s.kl30.min < 11.5 || s.kl30.max > 14.8)) return ["warn", "Check battery voltage"];
-    if (s.id === "crank" && s.kl30 && s.kl30.min < 11.5) return ["ok", "Normal voltage dip"];
-    if (ci.list.length) return ["ok", "Expected"];
-    return ["ok", "Normal"];
-  }
-  function stArr(a) { return '<span class="st ' + a[0] + '"><span class="led ' + a[0] + '"></span>' + a[1] + "</span>"; }
 
-  /* ---------- load ---------- */
-  function loadRec(r) {
-    stopPlay();
-    rec = r;
-    analysis = PBSeg.analyse(rec);
-    t = 0; v0 = 0; v1 = rec.dur; selected = 0;
+  /* ---------- measured values, spark summary, fault codes ---------- */
+  function buildMv() {
+    var h = '<tr><th>Value</th><th class="n">Current</th><th></th><th class="n">Min</th><th class="n">Max</th><th class="sc"><span class="lbl">Status</span></th></tr>';
+    MV.forEach(function (r) {
+      if (r[0] === "grp") {
+        h += '<tr class="grp"><td colspan="6">' + r[1] + (r[1] === "Motion" ? ' <span class="sub">from the phone, in a holder</span>' : "") + "</td></tr>";
+        return;
+      }
+      h += '<tr data-k="' + r[0] + '"><td>' + r[1] + '</td><td class="n"><b>—</b></td><td class="u">' + r[2] + '</td><td class="n mn"></td><td class="n mx"></td><td class="sc"><span class="st"><span class="led"></span><span class="zt"></span></span></td></tr>';
+    });
+    $("mv").innerHTML = h;
+    MV.forEach(function (r) {
+      if (r[0] === "grp") return;
+      var tr = $("mv").querySelector('tr[data-k="' + r[0] + '"]');
+      r.cur = tr.querySelector("b"); r.mn = tr.querySelector(".mn"); r.mx = tr.querySelector(".mx"); r.led = tr.querySelector(".led"); r.zt = tr.querySelector(".zt");
+    });
+  }
+  function pbIndex() { return clamp(lbT(PB.rows, PB.cur * 1000 + 0.5) - 1, 0, PB.rows.length - 1); }
+  function pbMinMax(i) {
+    if (!PB.mm || i < PB.mmIdx) { PB.mm = {}; PB.mmIdx = PB.mmStart || 0; }
+    var keys = ["rpm", "duty", "adv", "k30", "k15", "bv", "bms", "dw", "dwa", "dwp", "spd", "glon", "glat"];
+    for (var n = PB.mmIdx; n <= i; n++) {
+      var r = PB.rows[n];
+      keys.forEach(function (k) { var x = r[k]; if (!Number.isFinite(x)) return; var m = PB.mm[k]; if (!m) PB.mm[k] = [x, x]; else { if (x < m[0]) m[0] = x; if (x > m[1]) m[1] = x; } });
+    }
+    PB.mmIdx = i + 1;
+    return PB.mm;
+  }
+  function pbPeak(i) {
+    var pk = NaN, n, a, r;
+    for (n = PB.mmStart || 0; n <= i; n++) {
+      r = PB.rows[n];
+      a = Number.isFinite(r.glon) && Number.isFinite(r.glat) ? Math.sqrt(r.glon * r.glon + r.glat * r.glat) : NaN;
+      if (Number.isFinite(a) && (!Number.isFinite(pk) || a > pk)) pk = a;
+    }
+    return pk;
+  }
+  function missPhrase(kind) {
+    if (PB.fmt < 2) return "—";
+    if (kind === "spd" && !PB.hasSpeed) return "Not recorded (Speed was off)";
+    return "Not recorded";
+  }
+  function phoneCell(k, row) {
+    if (k !== "spd" && k !== "glon" && k !== "glat" && k !== "gpk") return null;
+    if (PB.fmt < 2) return { txt: "—", z: "na", zt: "—" };
+    if (k === "spd") {
+      var s = row ? row.spd : NaN;
+      if (!Number.isFinite(s)) return { txt: "—", z: "na", zt: !PB.hasSpeed ? "Not recorded (Speed was off)" : "Not recorded" };
+      return { txt: fmt(s, 0), z: "ok", zt: s > 0 ? "Moving" : "Stopped" };
+    }
+    if (k === "gpk") {
+      var pk = pbPeak(pbIndex());
+      if (!Number.isFinite(pk)) return { txt: "—", z: "na", zt: "Not recorded" };
+      return { txt: fmt(pk, 2), z: "ok", zt: "Tap to reset" };
+    }
+    var v = row ? row[k] : NaN;
+    if (!Number.isFinite(v)) return { txt: "—", z: "na", zt: "Not recorded" };
+    var a = Math.abs(v), zt = k === "glon" ? (a < 0.05 ? "Steady" : v > 0 ? "Accelerating" : "Braking") : (a < 0.05 ? "Straight" : v > 0 ? "Turning right" : "Turning left");
+    return { txt: fmt(v, 2), z: "ok", zt: zt };
+  }
+  function renderMv(row, i) {
+    var mm = pbMinMax(i);
+    MV.forEach(function (r) {
+      if (r[0] === "grp") return;
+      var k = r[0], v = row ? row[k] : NaN, txt, z = "na", zt = "", pc = phoneCell(k, row);
+      if (pc) { txt = pc.txt; z = pc.z; zt = pc.zt; }
+      else if (k === "dwa" || k === "dwp") txt = fmt(v, r[3]);
+      else if (k === "pk") {
+        txt = row && row.psat ? ">" + CLIP_V : fmt(v, 0);
+        if (row && (row.psat || (Number.isFinite(v) && v >= CLIP_V))) { z = "off"; zt = "Above range"; }
+        else if (Number.isFinite(v) && v > 0) { z = cls(v, LIMITS.peak); zt = ZTXT[z]; }
+        else txt = "—";
+      } else if (k === "cnt") { txt = thou(v); if (Number.isFinite(v)) { z = "ok"; zt = row.rpm > 0 ? "Counting" : "Stopped"; } }
+      else {
+        txt = fmt(v, r[3]); z = zoneOf(GBY[k], v); zt = ZTXT[z];
+        if (k === "rpm" && Number.isFinite(v)) { if (v <= 0) { z = "off"; zt = "Stopped"; } else if (v < 600) { z = "warn"; zt = "Low"; } else zt = "Running"; }
+      }
+      setTxt(r.cur, txt);
+      var m = k === "gpk" ? null : mm[k];
+      setTxt(r.mn, m ? fmt(m[0], r[3]) : ""); setTxt(r.mx, m ? fmt(m[1], r[3]) : "");
+      if (r.led._z !== z) { r.led.className = "led " + (z === "na" || z === "off" ? "" : z); r.led._z = z; }
+      setTxt(r.zt, zt);
+    });
+  }
+  function valCell(v, ok, L, dp, unit) { if (!ok || !Number.isFinite(v) || v <= 0) return { st: "", html: "—" }; return { st: cls(v, L), html: fmt(v, dp) + "<u>" + unit + "</u>" }; }
+  function sparkBoxes(row) {
+    if (!row) return "";
+    var peak = !Number.isFinite(row.pk) || row.pk <= 0 ? { st: "", html: "—" } : (row.psat || row.pk >= CLIP_V ? { st: "", html: ">" + CLIP_V + "<u>V</u>" } : { st: cls(row.pk, LIMITS.peak), html: fmt(row.pk, 0) + "<u>V</u>" });
+    function box(label, c) { return '<div class="vb ' + c.st + '"><s>' + label + "</s><b>" + c.html + "</b></div>"; }
+    return box("Peak", peak) + box("Burn", valCell(row.bv, Number.isFinite(row.bv), LIMITS.burnV, 1, "V")) + box("Burn time", valCell(row.bms, Number.isFinite(row.bms), LIMITS.burnMs, 2, "ms")) + box("Dwell", valCell(row.dw, Number.isFinite(row.dw), LIMITS.dwell, 1, "ms"));
+  }
+  function pbCodeInfo(c, tNow) {
+    var a = PB.codeT[c]; if (!a || !a.length || a[0] > tNow) return { on: false, seen: 0, first: 0 };
+    var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] <= tNow) lo = m + 1; else hi = m; }
+    return { on: tNow - a[lo - 1] < LATCH_MS, seen: a[lo - 1], first: a[0] };
+  }
+  function activeCodes(tNow) {
+    var a = [];
+    CODES.forEach(function (k) { var q = pbCodeInfo(k.c, tNow); if (q.on) a.push({ k: k, q: q }); });
+    a.sort(function (x, y) { return y.q.seen - x.q.seen; });
+    return a;
+  }
+  function howRead(k) {
+    if (k.c === 0) return "Shown when the duty signal from the control unit stops changing and stays stuck high for 3 seconds.";
+    if (k.c === 100) return "Shown when the duty signal from the control unit stays stuck low for 3 seconds.";
+    if (k.c === 95) return "Shown when the duty signal stays steady at about 95 % for 3 seconds.";
+    return "The control unit shows a fault code by holding its duty signal steady at a fixed value. " + k.id + " means the signal sits at " + k.c + " %. The app shows the code after the value has stayed steady for 3 seconds.";
+  }
+  function sysStates(row) {
+    var st = {};
+    st.BLE = ["info", "Playback"]; st.PKT = ["ok", "Recorded"];
+    st.STALL = row ? (row.flags & FLAG_STALLED ? ["bad", row.noSig ? "No signal" : "Stuck"] : ["ok", "Present"]) : ["", "—"];
+    st.ADV = row ? (row.rpm > 0 ? (row.flags & FLAG_ADV_VALID ? ["ok", "Valid"] : ["warn", "Missing"]) : ["", "—"]) : ["", "—"];
+    st.SPARK = row && row.hasSp ? (Number.isFinite(row.bv) || Number.isFinite(row.dw) ? ["ok", "Measured"] : row.rpm > 0 ? ["warn", "Not measured"] : ["", "—"]) : ["", "—"];
+    st.VBAT = row ? (row.k30 < VBAT_LO || row.k30 > VBAT_HI ? ["warn", "Out of range"] : ["ok", "Within range"]) : ["", "—"];
+    st.SNAP = row && (row.flags & FLAG_SNAPPED) ? ["info", "Showing a code"] : ["ok", "No"];
+    return st;
+  }
+  function sysText(id, row) {
+    if (id === "BLE") return "A saved recording is being played back. Press Close to open a different one.";
+    if (id === "PKT") return "Values come from the recording.";
+    if (id === "STALL") {
+      if (!row || !(row.flags & FLAG_STALLED)) return row ? "The duty signal from the control unit is present." : "No data yet.";
+      if (row.noSig) return "No duty signal has been received since the reader started. Check the signal wire.";
+      return "The duty signal has not changed for 3 seconds. It is stuck " + (row.duty <= 0.5 ? "high (shown as code E00)." : row.duty >= 99.5 ? "low (shown as code E100: ignition off or wire disconnected)." : "at " + fmt(row.duty, 0) + " %.");
+    }
+    if (id === "ADV") return row && Number.isFinite(row.adv) && row.rpm > 0 ? "Ignition advance " + fmt(row.adv, 1) + "°." : "No ignition timing measured (engine not running).";
+    if (id === "SPARK") {
+      if (!row || (!Number.isFinite(row.bv) && !Number.isFinite(row.dw) && !Number.isFinite(row.pk))) return row && row.rpm > 0 ? "The engine is running, but no spark was measured in the last second. Check the ignition sensing wire." : "No spark (engine not running).";
+      return "Spark measured. Peak " + (row.psat ? "above " + CLIP_V + " V (above the measuring range)" : fmt(row.pk, 0) + " V") + ", burn " + (Number.isFinite(row.bv) ? fmt(row.bv, 1) + " V for " + fmt(row.bms, 2) + " ms" : "not measured") + ", dwell " + (Number.isFinite(row.dw) ? fmt(row.dw, 2) + " ms" : "not measured") + ". " + thou(row.cnt) + " sparks counted.";
+    }
+    if (id === "VBAT") return row ? "Battery (KL30) " + fmt(row.k30, 2) + " V, normal range " + VBAT_LO + "–" + VBAT_HI + " V. Ignition (KL15) " + fmt(row.k15, 2) + " V." : "No battery voltage received yet.";
+    if (id === "SNAP") return row && (row.flags & FLAG_SNAPPED) ? "The control unit is showing a fault code: the duty has been steady at " + fmt(row.duty, 0) + " % for 3 seconds." : "The control unit is not showing a fault code.";
+    return "";
+  }
+  function whenLabel(rel) {
+    if (Number.isFinite(PB.startMs)) return clock(new Date(PB.startMs + rel));
+    return hms(rel / 1000);
+  }
+  function renderCodes(row, tNow) {
+    var act = activeCodes(tNow), sel = SEL || (act.length ? act[0].k.id : null);
+    Array.prototype.forEach.call($("codes").children, function (b) {
+      var k = CODE_BY[+b.getAttribute("data-c").slice(1)], q = pbCodeInfo(k.c, tNow), st = q.on ? (k.amber ? "warn" : "bad") : "";
+      b.className = "cd " + st + (sel === k.id ? " sel" : "");
+      b.querySelector(".led").className = "led " + st;
+      setHtml(b.querySelector(".s"), q.on ? '<span class="tag ' + st + '">Active now</span>' : q.seen ? '<span class="tag seen">Seen ' + ago(tNow, q.seen) + "</span>" : "Not seen");
+    });
+    var ss = sysStates(row);
+    Array.prototype.forEach.call($("checks").rows, function (tr) {
+      var id = tr.getAttribute("data-s"), v = ss[id] || ["", "—"];
+      tr.className = sel === id ? "pick" : "";
+      setHtml(tr.cells[1], '<span class="st"><span class="led ' + v[0] + '"></span>' + esc(v[1]) + "</span>");
+    });
+    var d = "", k = sel && sel.charAt(0) === "E" ? CODE_BY[+sel.slice(1)] : null;
+    if (k) {
+      var q = pbCodeInfo(k.c, tNow), st = q.on ? (k.amber ? "warn" : "bad") : "";
+      setTxt($("det-h"), "About this code");
+      d = '<h2><span class="led ' + st + '"></span>' + k.id + " · " + esc(k.tag) + (q.on ? ' <span class="tag ' + st + '">Active now</span>' : "") + "</h2>";
+      d += "<div><h3>What it means</h3>" + esc(k.txt) + "</div>";
+      if (k.c === 70 && row && row.rpm === 0) d += "<div><i>The engine is not running now.</i></div>";
+      d += "<div><h3>How the code is read</h3>" + esc(howRead(k)) + "</div>";
+      d += "<div><h3>When it appeared</h3>" + (q.seen ? "First shown " + whenLabel(q.first) + " · last shown " + whenLabel(q.seen) + " (" + ago(tNow, q.seen) + ")" : "Not shown in this recording up to this point.") + "</div>";
+    } else if (sel && SYS_BY[sel]) {
+      setTxt($("det-h"), "About this check");
+      d = "<h2>" + esc(SYS_BY[sel].tag) + "</h2><div>" + esc(sysText(sel, row)) + "</div>";
+    } else {
+      setTxt($("det-h"), "Fault codes");
+      d = '<h2><span class="led ok"></span>No active fault codes</h2><div>The control unit is not showing a fault code. Tap any code to read what it means.</div>';
+    }
+    setHtml($("det"), d);
+  }
+  function renderStrip(tNow) {
+    var act = activeCodes(tNow), el = $("fstrip"), cl, h;
+    if (act.length) {
+      var k = act[0].k, amberOnly = act.every(function (a) { return a.k.amber; });
+      cl = amberOnly ? "warn" : "bad";
+      h = '<span class="led ' + (k.amber ? "warn" : "bad") + '"></span><span class="ft"><b>' + k.id + " " + esc(k.tag) + "</b>" + (act.length > 1 ? " +" + (act.length - 1) + " more" : "") + '</span><span class="go">Explain ›</span>';
+      el._code = k.id;
+    } else { cl = "ok"; h = '<span class="led ok"></span><span class="ft">No fault codes</span><span class="go">Fault codes ›</span>'; el._code = null; }
+    el.className = "fstrip " + cl; setHtml(el, h);
+    var bd = $("badge"); bd.hidden = !act.length; setTxt(bd, String(act.length)); bd.className = "badge" + (act.length && !act.every(function (a) { return a.k.amber; }) ? " bad" : "");
+  }
+
+  /* ---------- playback ---------- */
+  function applyCyl(cyl) {
+    if (!PB || !validCyl(cyl)) return;
+    PB.cyl = cyl;
+    PB.rows.forEach(function (r) { r.dwp = dwellPctOf(r.dw, sparkPeriodUs(r.rpm, cyl)); r.dwa = dwellDeg(r.dwp, cyl); });
+    PB.mm = null; PB.dirty = true;
+    Array.prototype.forEach.call($("seg-cyl").children, function (b) { b.classList.toggle("on", +b.getAttribute("data-v") === cyl); });
+  }
+  function loadRec(rec) {
+    PB = rec;
+    PB.cur = 0; PB.playing = true; PB.speed = +$("pb-speed").value || 1; PB.lastTick = 0;
+    PB.mm = null; PB.mmStart = 0; PB.mmIdx = 0; PB.dirty = true; PB.viewI = -1;
+    applyCyl(validCyl(rec.cyl) ? rec.cyl : 4);
     document.body.classList.add("loaded");
-    $("welcome").hidden = true;
-    $("workspace").hidden = false;
-    $("example-badge").hidden = !rec.example;
-    setTxt($("doc-title"), "— Drive playback — " + (rec.name || "Recording"));
-    ["z-in", "z-out", "z-all", "btn-first", "btn-stepb", "btn-play", "btn-stepf", "btn-last", "speed"].forEach(function (id) { $(id).disabled = false; });
-    $("sb-led").className = "led ok";
-    setTxt($("sb-st"), rec.example ? "Example drive loaded" : "Recording loaded");
-    setTxt($("sb-file"), (rec.example ? "Example data" : "File: " + (rec.name || "Recording") + ".csv") + (rec.format === "older" ? " · older file layout" : ""));
-    buildProps();
-    buildOverview();
-    buildSections();
-    buildEvents();
-    buildValues();
-    sdG = { rpm: ProDial.mount($("sdg-rpm"), "rpm"), duty: ProDial.mount($("sdg-duty"), "duty"), adv: ProDial.mount($("sdg-adv"), "adv"), kl30: ProDial.mount($("sdg-kl30"), "kl30") };
-    rpG = { rpm: ProDial.mount($("rg-rpm"), "rpm", true), duty: ProDial.mount($("rg-duty"), "duty", true), adv: ProDial.mount($("rg-adv"), "adv", true), kl30: ProDial.mount($("rg-kl30"), "kl30", true) };
-    $("spk-none").hidden = !!rec.hasSpark;
-    $("lg-e50").hidden = !(analysis.overlays || []).some(function (o) { return o.code === 50; });
-    if (rec.example) {
-      var load = analysis.segments.find(function (s) { return s.id === "load"; });
-      if (load) { t = (load.a + load.b) / 2; selected = load.index; }
-    }
-    renderStory();
-    renderAll();
-    requestAnimationFrame(function () { renderAll(); });
+    document.body.classList.toggle("example", !!rec.example);
+    setTxt($("doc-title"), rec.example ? "Example recording" : rec.name);
+    showMsg("");
+    GAUGES.forEach(function (o) { o.lastA = null; o.lastA2 = null; o.lastTxt = null; });
+    var note = rec.example ? "Example recording" : (Number.isFinite(rec.startMs) ? "Recording from " + dateStr(rec.startMs) : "Recording");
+    if (!rec.example && rec.carLabel) note += " · " + rec.carLabel;
+    if (!rec.example && rec.demo) note += " · recorded with the demo";
+    setTxt($("ch-note"), note);
+    setTxt($("miss-spd"), rec.hasSpeed ? "" : missPhrase("spd"));
+    setTxt($("miss-mo"), rec.hasMotion ? "" : missPhrase("mo"));
+    goPage(1, false);
+    if (!raf) raf = requestAnimationFrame(tick);
+    paint(true);
   }
-  function fmtDur(sec) {
-    var m = Math.floor(sec / 60), s = Math.round(sec - m * 60);
-    if (s === 60) { m++; s = 0; }
-    if (m >= 60) return Math.floor(m / 60) + " h " + (m % 60) + " min";
-    return m + " min " + String(s).padStart(2, "0") + " s";
+  function closeRec() {
+    PB = null; document.body.classList.remove("loaded", "example"); setTxt($("doc-title"), "Drive playback"); showMsg("");
   }
-  function openText(text, name) {
-    try {
-      loadRec(PBParse.parseRecording(text, name));
-    } catch (err) {
-      var msg = "This file does not look like a recording exported from the phone. Please export it again from the Sessions screen.";
-      if (err && err.message === "too-short") msg = "This file does not contain enough data to play back.";
-      toast(msg);
-      console.warn("Open failed:", err);
-    }
+  function syncPlay() {
+    var on = PB && PB.playing;
+    $("pb-ico").innerHTML = on ? '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+    setTxt($("pb-play-l"), on ? "Pause" : "Play");
+    $("pb-play").setAttribute("aria-label", on ? "Pause" : "Play");
+  }
+  function updateTransport() {
+    if (!PB) return;
+    syncPlay();
+    setTxt($("pb-time"), hms(PB.cur) + " / " + hms(PB.dur));
+    var pos = $("pb-pos"); if (!pos._drag) pos.value = String(Math.round(PB.cur / PB.dur * 1000));
+  }
+  function paint() {
+    if (!PB) return;
+    var i = pbIndex(), row = PB.rows[i], tNow = PB.cur * 1000;
+    var sized = $("c-rd").parentNode.clientWidth > 20;
+    if (i === PB.viewI && !PB.dirty && sized) return;
+    PB.viewI = i; PB.dirty = !sized;
+    GAUGES.forEach(function (o) { setGauge(o, row ? row[o.id] : NaN); });
+    setNeedle(GBY.k30.nd2, GBY.k30, "lastA2", GBY.k30.A(row && Number.isFinite(row.k15) ? row.k15 : GBY.k30.min));
+    renderMv(row, i);
+    var mk = PB.marks;
+    drawChart($("c-rd"), WIN, [{ k: "rpm", min: 0, max: 3000, dp: 0 }, { k: "duty", min: 0, max: 100, ax: "r", unit: "%" }], mk);
+    drawChart($("c-adv"), WIN, [{ k: "adv", min: 0, max: 40, dp: 0 }], mk);
+    drawChart($("c-v"), WIN, [{ k: "k30", min: 12, max: 15, auto: true, dp: 1 }, { k: "k15", min: 12, max: 15, auto: true, dp: 1 }], mk);
+    drawChart($("c-sp"), WIN, [{ k: "dw", min: 0, max: 10, dp: 0 }, { k: "bms", min: 0, max: 10, dp: 0 }], mk);
+    drawChart($("c-spd"), WIN, [{ k: "spd", min: 0, max: 160, dp: 0 }], mk);
+    drawChart($("c-mo"), WIN, [{ k: "glon", min: -1, max: 1, auto: true, dp: 2 }, { k: "glat", min: -1, max: 1, auto: true, dp: 2 }], mk);
+    drawChart($("c-tr"), 60, [{ k: "rpm", min: 0, max: 3000, dp: 0 }, { k: "duty", min: 0, max: 100, ax: "r", unit: "%" }], mk);
+    setHtml($("we-v"), sparkBoxes(row));
+    renderCodes(row, tNow);
+    renderStrip(tNow);
+  }
+  function tick(ts) {
+    raf = requestAnimationFrame(tick);
+    if (!PB) return;
+    if (PB.playing) {
+      if (PB.lastTick) PB.cur = Math.min(PB.dur, PB.cur + (ts - PB.lastTick) / 1000 * PB.speed);
+      if (PB.cur >= PB.dur) { PB.cur = PB.dur; PB.playing = false; }
+      PB.lastTick = ts;
+    } else PB.lastTick = 0;
+    updateTransport();
+    paint();
+  }
+  function goPage(i, anim) {
+    PAGE = clamp(i, 0, 3);
+    $("track").style.transition = anim ? "" : "none";
+    $("track").style.transform = "translateX(" + (-PAGE * 100) + "%)";
+    if (!anim) { $("track").offsetHeight; $("track").style.transition = ""; }
+    Array.prototype.forEach.call($("tabs").children, function (b, n) { b.classList.toggle("on", n === PAGE); });
+    $("dot-i").innerHTML = PAGES.map(function (p, n) { return '<i data-p="' + n + '" class="' + (n === PAGE ? "on" : "") + '" title="' + p + '"></i>'; }).join("");
+    setTxt($("dot-l"), PAGE > 0 ? "‹ " + PAGES[PAGE - 1] : "");
+    setTxt($("dot-r"), PAGE < 3 ? PAGES[PAGE + 1] + " ›" : "");
+    if (PB) PB.dirty = true;
+  }
+  function openParsed(res) {
+    if (!res || !res.ok) { showMsg(failText(res && res.error)); return; }
+    loadRec(res.rec);
+  }
+  function openBuffer(buf, name) {
+    var u = new Uint8Array(buf);
+    try { openParsed(looksText(u) ? parseText(new TextDecoder("utf-8").decode(u), name) : parseBin(u, name)); }
+    catch (e) { showMsg(failText("bad")); }
   }
   function openFile(file) {
     if (!file) return;
     var reader = new FileReader();
-    reader.onload = function () { openText(String(reader.result || ""), file.name.replace(/\.csv$/i, "")); };
-    reader.onerror = function () { toast("The file could not be read."); };
-    reader.readAsText(file);
+    reader.onload = function () { openBuffer(reader.result, file.name); };
+    reader.onerror = function () { showMsg("The file could not be read."); };
+    reader.readAsArrayBuffer(file);
   }
-  function openExample() { loadRec(PBExample.buildExample(0.1)); }
-
-  /* ---------- summary: properties, overview, sections, details ---------- */
-  function buildProps() {
-    var rmax = -Infinity, kmin = Infinity, kminT = 0, i;
-    for (i = 0; i < rec.n; i++) {
-      if (rec.hasRpm && rec.rpm[i] > rmax) rmax = rec.rpm[i];
-      if (rec.hasVoltage && rec.kl30[i] < kmin) { kmin = rec.kl30[i]; kminT = rec.t[i]; }
-    }
-    var ks = segAt(kminT), when = ks && ks.id === "crank" ? ' <span class="n">(while starting)</span>' : "";
-    var ci = codesInfo(0, rec.dur + 1);
-    var date = "—";
-    if (Number.isFinite(rec.startMs)) {
-      var d = new Date(rec.startMs);
-      date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    }
-    var P = [["Recording", esc(rec.name || "Recording")], ["Date", date], ["Duration", fmtDur(rec.dur)], ["Samples", thou(rec.n)], ["Markers", String((rec.markers || []).length)],
-      ["Highest engine speed", rec.hasRpm ? thou(rmax) + " rpm" : "—"], ["Lowest battery voltage", rec.hasVoltage && Number.isFinite(kmin) ? kmin.toFixed(2) + " V" + when : "—"],
-      ["Fault codes seen", ci.list.length ? codesHtml(ci) + (ci.real ? "" : ' <span class="n">(' + (ci.list.length > 1 ? "all expected" : "expected") + ")</span>") : '<span class="n">None</span>']];
-    $("props").innerHTML = P.map(function (p) { return "<div>" + p[0] + "<b>" + p[1] + "</b></div>"; }).join("") + '<div class="sp"></div>';
-  }
-  function pct(x) { return (x / rec.dur * 100).toFixed(3) + "%"; }
-  function buildOverview() {
-    var seen = {}, leg = "";
-    analysis.segments.forEach(function (s) { if (!seen[s.id]) { seen[s.id] = 1; leg += '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + "</span>"; } });
-    if ((analysis.overlays || []).length) leg += '<span><i style="background:#f2c063"></i>Fault code on</span>';
-    $("ov-leg").innerHTML = leg;
-    $("ov-segs").innerHTML = analysis.segments.map(function (s) {
-      var w = (s.b - s.a) / rec.dur;
-      return '<div class="seg" data-i="' + s.index + '" title="' + esc(s.name + " · " + pt(s.a) + " – " + pt(s.b)) + '" style="left:' + pct(s.a) + ";width:" + pct(s.b - s.a) + ";background:" + s.color + ";color:" + segText(s) + '">' + (w > 0.045 ? esc(s.name) : "") + "</div>";
-    }).join("") + '<div class="cur"></div>';
-    $("ov-flags").innerHTML = (rec.markers || []).map(function (m) { return '<span style="left:' + pct(m.t) + '" data-t="' + m.t + '"><svg class="i"><use href="#i-flag"/></svg>' + esc(m.label) + "</span>"; }).join("");
-    $("ov-codes").innerHTML = (analysis.overlays || []).map(function (o) {
-      var k = codeMeta(o.code), real = realCode(o), w = (o.b - o.a) / rec.dur;
-      return '<span class="' + (real ? "bad" : "warn") + '" title="' + esc(k.id + " " + k.tag) + '" style="left:' + pct(o.a) + ";width:" + pct(o.b - o.a) + '">' + (w > 0.012 ? k.id + (w > 0.12 ? " " + esc(k.tag) + (real ? "" : " (expected)") : "") : "") + "</span>";
-    }).join("") + '<div class="cur"></div>';
-    buildAxis();
-    // ranges
-    var rmax = 0, kmn = Infinity, kmx = -Infinity, i;
-    for (i = 0; i < rec.n; i++) {
-      if (rec.rpm[i] > rmax) rmax = rec.rpm[i];
-      if (rec.hasVoltage) { var a = rec.kl30[i], b = rec.kl15[i]; if (a < kmn) kmn = a; if (a > kmx) kmx = a; if (b > 6 && b < kmn) kmn = b; if (b > kmx) kmx = b; }
-    }
-    ovR = { rmax: Math.max(3000, Math.ceil(rmax / 1000) * 1000), kmin: Number.isFinite(kmn) ? Math.max(8, Math.floor(kmn * 2) / 2) : 8, kmax: Number.isFinite(kmx) ? Math.min(16, Math.ceil(kmx * 2) / 2) : 16 };
-    if (ovR.kmax - ovR.kmin < 1) ovR.kmax = ovR.kmin + 1;
-    setTxt($("ov-rpm-r"), "0 – " + thou(ovR.rmax) + " rpm");
-    setTxt($("ov-kl-r"), rec.hasVoltage ? ovR.kmin.toFixed(1) + " – " + ovR.kmax.toFixed(1) + " V" : "no data");
-  }
-  function buildAxis() {
-    var w = $("ov-axis").clientWidth || 1200, maxN = Math.max(3, Math.min(14, Math.floor(w / 75)));
-    var step = [10, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200].find(function (s) { return rec.dur / s <= maxN; }) || 14400, ax = "";
-    for (var x = 0; x <= rec.dur + 0.01; x += step) ax += '<span style="left:' + pct(x) + '">' + pt(x) + "</span>";
-    setHtml($("ov-axis"), ax);
-  }
-  function buildSections() {
-    var h = '<thead><tr><th>#</th><th>Section</th><th class="r">Start</th><th class="r">Length</th><th class="r">Avg engine speed</th><th class="r">Max</th><th class="r">Duty avg</th><th class="r">Battery min</th><th>Fault codes</th><th>Assessment</th></tr></thead><tbody>';
-    analysis.segments.forEach(function (s, i) {
-      var r = s.rpm, d = s.duty, k = s.kl30, run = s.id !== "ign" && s.id !== "off";
-      h += '<tr class="sel-row" data-i="' + i + '"><td class="m l">' + (i + 1) + '</td><td><i class="sw" style="background:' + s.color + '"></i>' + esc(s.name) + '</td><td class="m">' + pt(s.a) + '</td><td class="m">' + pt(s.b - s.a) + "</td>" +
-        '<td class="v">' + (r && Number.isFinite(r.avg) ? thou(r.avg) + " rpm" : "—") + '</td><td class="m">' + (r && Number.isFinite(r.max) ? thou(r.max) : "—") + '</td><td class="m">' + (run && d && Number.isFinite(d.avg) ? d.avg.toFixed(1) + " %" : "—") +
-        '</td><td class="m">' + (k && Number.isFinite(k.min) ? k.min.toFixed(2) + " V" : "—") + "</td><td>" + codesHtml(codesInfo(s.a, s.b)) + "</td><td>" + stArr(assess(s)) + "</td></tr>";
-    });
-    $("segtab").innerHTML = h + "</tbody>";
-    setTxt($("seg-n"), analysis.segments.length + (analysis.segments.length === 1 ? " section" : " sections"));
-  }
-  function markSections() {
-    var rows = $("segtab").querySelectorAll("tbody tr");
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle("pick", i === selected);
-    var segs = $("ov-segs").querySelectorAll(".seg");
-    for (i = 0; i < segs.length; i++) segs[i].classList.toggle("pick", +segs[i].getAttribute("data-i") === selected);
-  }
-  function renderStory() {
-    if (!analysis) return;
-    markSections();
-    var s = analysis.segments[selected] || analysis.segments[0];
-    if (!s) return;
-    var mk = (rec.markers || []).filter(function (m) { return m.t >= s.a && m.t < s.b; });
-    setTxt($("sd-title"), (s.index + 1) + " · " + s.name);
-    setTxt($("sd-sub"), pt(s.a) + " – " + pt(s.b) + " · " + Math.max(1, Math.round(s.b - s.a)) + " s" + (mk.length ? " · marker “" + mk.map(function (m) { return m.label; }).join("”, “") + "”" : ""));
-    setTxt($("sd-text"), s.happen);
-    function row(l, v) { return "<tr><td>" + l + '</td><td class="v">' + v + "</td></tr>"; }
-    var r = s.rpm, d = s.duty, a = s.adv, k = s.kl30, k15 = s.kl15, ci = codesInfo(s.a, s.b);
-    $("sd-kv1").innerHTML = row("Engine speed, avg / max", r ? thou(r.avg) + " / " + thou(r.max) + " rpm" : "—") + row("Duty cycle, avg / max", d ? f(d.avg, 1) + " / " + f(d.max, 1) + " %" : "—") +
-      row("Ignition advance, max", a ? f(a.max, 1) + " °" : "—") + (s.burn ? row("Burn time, avg", f(s.burn.avg, 2) + " ms") : "");
-    $("sd-kv2").innerHTML = row("Battery voltage, min", k ? f(k.min, 2) + " V" : "—") + row("Ignition voltage, avg", k15 ? f(k15.avg, 2) + " V" : "—") +
-      row("Fault codes", ci.list.length ? codesHtml(ci) : '<span class="n">None</span>') + row("Assessment", stArr(assess(s))) + (s.dwell ? row("Dwell time, avg", f(s.dwell.avg, 2) + " ms") : "");
-  }
-
-  /* ---------- events ---------- */
-  function evIcon(e) {
-    if (e.kind === "marker") return '<svg class="i"><use href="#i-flag"/></svg>';
-    if (e.kind === "lamp") return '<span class="led ' + (/ off$/.test(e.title) ? "off" : /E50|E70/.test(e.title) ? "warn" : "bad") + '"></span>';
-    if (e.kind === "dip") return '<span class="led warn"></span>';
-    if (e.kind === "spike") return '<span class="led info"></span>';
-    return '<span class="led off"></span>';
-  }
-  function buildEvents() {
-    var evs = analysis.events;
-    $("events").innerHTML = evs.length ? evs.map(function (e, i) {
-      return '<tr class="sel-row" data-e="' + i + '"><td class="m l">' + pt(e.t) + '</td><td class="ic">' + evIcon(e) + '</td><td class="wrap"><div class="k">' + esc(e.title) + '</div><div class="d">' + esc(e.detail) + "</div></td></tr>";
-    }).join("") : '<tr><td class="empty">No events in this recording.</td></tr>';
-  }
-  var evBest = -2;
-  function markEvents() {
-    if (!analysis) return;
-    var evs = analysis.events, best = -1, bestD = 1e9, i;
-    for (i = 0; i < evs.length; i++) { var d = Math.abs(evs[i].t - t); if (d < bestD) { bestD = d; best = i; } }
-    if (bestD > 2) best = -1;
-    if (best === evBest) return;
-    evBest = best;
-    var rows = $("events").querySelectorAll("tr[data-e]");
-    for (i = 0; i < rows.length; i++) rows[i].classList.toggle("pick", i === best);
-    if (best >= 0 && rows[best]) {
-      var sc = $("ev-scroll"), r = rows[best];
-      if (r.offsetTop < sc.scrollTop || r.offsetTop + r.offsetHeight > sc.scrollTop + sc.clientHeight) sc.scrollTop = Math.max(0, r.offsetTop - sc.clientHeight / 2);
-    }
-  }
-
-  /* ---------- values at the playhead ---------- */
-  var PV = [["kl15", "Ignition (KL15)", "V"], ["kl30", "Battery (KL30)", "V"], ["burnV", "Burn voltage", "V"], ["burn", "Burn time", "ms"], ["dwell", "Dwell time", "ms"], ["sparks", "Sparks counted", ""], ["code", "Fault code", ""], ["sec", "Section", ""]];
-  function buildValues() {
-    $("pv-body").innerHTML = PV.map(function (p) { return '<tr><td>' + p[1] + '</td><td class="v" id="pv-' + p[0] + '">—</td><td class="u">' + p[2] + "</td></tr>"; }).join("");
-  }
-  function vSt(v, ignOffOk, cranking) {
-    if (!Number.isFinite(v)) return "";
-    if (ignOffOk && v < 8) return "";
-    if (cranking && v < 11.5) return "";
-    if (v < 9 || v > 16) return "bad";
-    if (v < 11.2 || v > 15) return "warn";
-    return "";
-  }
-  function renderValues(s) {
-    var cranking = s.rpm < 520;
-    function put(id, txt, cls) { var el = $("pv-" + id); setTxt(el, txt); el.className = "v" + (cls ? " " + cls : ""); }
-    put("kl15", f(s.kl15, 2), vSt(s.kl15, true, cranking));
-    put("kl30", f(s.kl30, 2), vSt(s.kl30, false, cranking));
-    put("burnV", Number.isFinite(s.burnV) ? String(Math.round(s.burnV)) : "—");
-    put("burn", f(s.burn, 2)); put("dwell", f(s.dwell, 2));
-    put("sparks", Number.isFinite(s.sparks) && s.sparks > 0 ? thou(s.sparks) : "—");
-    var c = s.code, ce = $("pv-code");
-    if (Number.isFinite(c) && c >= 0) {
-      var k = codeMeta(c), real = PBSeg.isRealFault(c, s.rpm, t, analysis.catchT), cls = real ? "bad" : "warn";
-      setHtml(ce, '<span class="st ' + cls + '"><span class="led ' + cls + '"></span>' + k.id + " " + esc(k.tag) + "</span>");
-    } else setHtml(ce, '<span class="n">None</span>');
-    var sg = segAt(t); put("sec", sg ? sg.name : "—");
-    setTxt($("pv-time"), pt(t, true));
-    ["rpm", "duty", "adv", "kl30"].forEach(function (k2) { ProDial.set(rpG[k2], s[k2]); ProDial.set(sdG[k2], s[k2]); });
-    setTxt($("sd-foot"), "Dials show the values at the playhead (" + pt(t, true) + ").");
-  }
-
-  /* ---------- views ---------- */
-  function setView(name) {
-    view = name === "replay" ? "replay" : "story";
-    $("view-story").hidden = view !== "story";
-    $("view-replay").hidden = view !== "replay";
-    var tabs = document.querySelectorAll("#tabs [data-view]");
-    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i].getAttribute("data-view") === view);
-    document.body.setAttribute("data-view", view);
-    evBest = -2;
-    renderAll();
-  }
-
-  /* ---------- playback ---------- */
-  function stopPlay() { playing = false; lastTs = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } syncPlayButtons(); }
-  function startPlay() {
-    if (!rec) return;
-    if (t >= rec.dur) t = 0;
-    playing = true; lastTs = 0; syncPlayButtons();
-    raf = requestAnimationFrame(tick);
-  }
-  function togglePlay() { if (playing) stopPlay(); else startPlay(); }
-  function syncPlayButtons() { $("btn-play").hidden = playing; $("btn-pause").hidden = !playing; }
-  function setSpeed(s) { speed = s; $("speed").value = String(s); }
-  function seek(x, followSeg) {
-    t = clampT(x);
-    if (followSeg !== false) { var s = segAt(t); if (s && s.index !== selected) { selected = s.index; renderStory(); } }
-    if ((t < v0 || t > v1) && follow) keepPlayheadVisible();
-    renderAll();
-  }
-  function keepPlayheadVisible() {
-    var span = v1 - v0;
-    if (t < v0) { v0 = Math.max(0, t - span * 0.15); v1 = v0 + span; }
-    if (t > v1) { v1 = Math.min(rec.dur, t + span * 0.15); v0 = v1 - span; }
-  }
-  function tick(ts) {
-    if (!playing || !rec) return;
-    if (lastTs) {
-      t = t + (ts - lastTs) / 1000 * speed;
-      if (t >= rec.dur) { t = rec.dur; stopPlay(); renderAll(); return; }
-      var s = segAt(t);
-      if (s && s.index !== selected) { selected = s.index; renderStory(); }
-      if ((t < v0 || t > v1) && follow) keepPlayheadVisible();
-    }
-    lastTs = ts;
-    renderAll();
-    raf = requestAnimationFrame(tick);
-  }
-
-  /* ---------- zoom / pan ---------- */
-  function setViewWindow(a, b) {
-    if (!rec) return;
-    var minW = Math.max(2, rec.dur / rec.n * 8);
-    a = PBChart.clamp(a, 0, rec.dur); b = PBChart.clamp(b, 0, rec.dur);
-    if (b - a < minW) {
-      var mid = (a + b) / 2;
-      a = mid - minW / 2; b = mid + minW / 2;
-      if (a < 0) { a = 0; b = minW; }
-      if (b > rec.dur) { b = rec.dur; a = Math.max(0, rec.dur - minW); }
-    }
-    v0 = a; v1 = b;
-  }
-  function zoomAt(time, factor) {
-    var span = v1 - v0, mid = PBChart.clamp(time, v0, v1), u = (mid - v0) / (span || 1);
-    setViewWindow(mid - span * factor * u, mid + span * factor * (1 - u));
-    renderAll();
-  }
-  function resetZoom() { setViewWindow(0, rec.dur); renderAll(); }
-  function zoomToSegment(s, pad) { pad = pad == null ? 8 : pad; setViewWindow(Math.max(0, s.a - pad), Math.min(rec.dur, s.b + pad)); }
-  function selectSeg(i, doSeek, toReplay) {
-    if (!analysis) return;
-    var s = analysis.segments[i];
-    if (!s) return;
-    selected = i;
-    renderStory();
-    if (doSeek) seek(s.id === "load" && s.rpm ? (s.a + (s.b - s.a) * 0.45) : s.a + Math.min(0.4, (s.b - s.a) * 0.15), false);
-    if (toReplay) { zoomToSegment(s, Math.max(6, (s.b - s.a) * 0.3)); setView("replay"); }
-  }
-
-  /* ---------- drawing ---------- */
-  var CH = { tickFill: "#5d6672", grid: "#e3e6ea", font: FONT, cursorColor: "#c62828", cursorRing: "#ffffff", markerLine: "rgba(61,79,102,.55)", markerFill: "#3d4f66", frame: "#c5cad1", tickSize: 11 };
-  function laneSize(id) { var el = $(id).parentElement; return { w: Math.max(50, el.clientWidth), h: Math.max(40, el.clientHeight) }; }
-  function drawOverview() {
-    if (!rec || view !== "story") return;
-    var host = $("ov-rpm").parentElement, w = host.clientWidth;
-    var base = Object.assign({}, CH, { rec: rec, t0: 0, t1: rec.dur, cursor: t, padL: 0, padR: 0, padT: 2, padB: 2, yTicks: 2, frame: null, tickFill: "rgba(0,0,0,0)" });
-    PBChart.drawLane($("ov-rpm"), Object.assign({}, base, { w: w, h: 62, key: "rpm", ymin: 0, ymax: ovR.rmax, color: "#1f4e85", sw: 1.3 }));
-    PBChart.drawLane($("ov-kl"), Object.assign({}, base, { w: w, h: 40, ymin: ovR.kmin, ymax: ovR.kmax, yTicks: 1,
-      traces: rec.hasVoltage ? [{ key: "kl30", color: "#3b4048", width: 1.3 }, { key: "kl15", color: "#8a919a", width: 1.2, dash: [4, 3] }] : [] }));
-    var cl = pct(t), cs = document.querySelectorAll("#ov-lanes .cur");
-    for (var i = 0; i < cs.length; i++) cs[i].style.left = cl;
-  }
-  function e50Bands() {
-    var out = [];
-    (analysis.overlays || []).forEach(function (o) { if (o.code === 50) out.push({ a: o.a, b: o.b, fill: "rgba(224,154,0,.10)" }); });
-    return out;
-  }
-  function drawCharts() {
-    if (!rec || view !== "replay") return;
-    var s = recAt(t), sel = analysis.segments[selected] ? [analysis.segments[selected].a, analysis.segments[selected].b] : null;
-    var common = Object.assign({}, CH, { rec: rec, t0: v0, t1: v1, cursor: t, markers: rec.markers, sel: sel, selFill: "rgba(31,78,133,.06)", padL: 64, padR: 14, padT: 9, padB: 3, yTicks: 2 });
-    var rmax = ovR.rmax;
-    var z = laneSize("c-rpm");
-    PBChart.drawLane($("c-rpm"), Object.assign({}, common, { w: z.w, h: z.h, key: "rpm", ymin: 0, ymax: rmax, color: "#1f4e85", sw: 1.6, cursorVal: s.rpm, yFmt: function (v) { return thou(v); } }));
-    z = laneSize("c-duty");
-    PBChart.drawLane($("c-duty"), Object.assign({}, common, { w: z.w, h: z.h, key: "duty", ymin: 0, ymax: 100, color: "#b45309", sw: 1.5, cursorVal: s.duty, bands: e50Bands(), yFmt: function (v) { return Math.round(v) + " %"; } }));
-    z = laneSize("c-adv");
-    PBChart.drawLane($("c-adv"), Object.assign({}, common, { w: z.w, h: z.h, key: "adv", ymin: 0, ymax: 50, color: "#55702a", sw: 1.5, cursorVal: s.adv, yFmt: function (v) { return Math.round(v) + "°"; } }));
-    z = laneSize("c-kl");
-    PBChart.drawLane($("c-kl"), Object.assign({}, common, { w: z.w, h: z.h, ymin: ovR.kmin, ymax: ovR.kmax, cursorVal: s.kl30, yFmt: function (v) { return v.toFixed(1) + " V"; },
-      traces: rec.hasVoltage ? [{ key: "kl30", color: "#3b4048", width: 1.5 }, { key: "kl15", color: "#8a919a", width: 1.4, dash: [4, 3] }] : [] }));
-    z = laneSize("c-spk");
-    PBChart.drawLane($("c-spk"), Object.assign({}, common, { w: z.w, h: z.h, ymin: 0, ymax: 5, axis: true, xTicks: Math.max(3, Math.min(10, Math.floor(z.w / 110))), padB: 20, cursorVal: s.burn,
-      traces: rec.hasSpark ? [{ key: "burn", color: "#b45309", width: 1.5 }, { key: "dwell", color: "#1f4e85", width: 1.4, dash: [4, 3] }] : [],
-      xFmt: function (tv) { return pt(tv, v1 - v0 < 20); }, yFmt: function (v) { return v.toFixed(1) + " ms"; } }));
-    setTxt($("sig-range"), pt(v0) + " – " + pt(v1) + " · scroll to zoom, drag to move");
-  }
-  function drawTimeline() {
-    var host = $("timeline"), canvas = $("tl-canvas");
-    if (!rec || !analysis) return;
-    var w = host.clientWidth, h = host.clientHeight;
-    if (w < 10) return;
-    var box = PBChart.sizeCanvas(canvas, w, h), ctx = box.ctx;
-    ctx.clearRect(0, 0, w, h);
-    var padL = 7, padR = 7, bandY = 11, bandH = 9, pw = w - padL - padR;
-    function xOf(sec) { return padL + sec / rec.dur * pw; }
-    analysis.segments.forEach(function (s) { var x = xOf(s.a); ctx.fillStyle = s.color; ctx.fillRect(x, bandY, Math.max(1, xOf(s.b) - x), bandH); });
-    ctx.strokeStyle = "#9aa2ac"; ctx.lineWidth = 1; ctx.strokeRect(padL + 0.5, bandY + 0.5, pw - 1, bandH - 1);
-    (analysis.overlays || []).forEach(function (o) {
-      var x = xOf(o.a);
-      ctx.fillStyle = realCode(o) ? "#c62828" : "#e09a00";
-      ctx.fillRect(x, bandY + bandH + 2, Math.max(1, xOf(o.b) - x), 3);
-    });
-    if (v1 - v0 < rec.dur - 0.05) {
-      var zx = xOf(v0), zw = Math.max(4, xOf(v1) - zx);
-      ctx.fillStyle = "rgba(31,78,133,.12)"; ctx.fillRect(zx, bandY - 4, zw, bandH + 8);
-      ctx.strokeStyle = "#1f4e85"; ctx.lineWidth = 1.5; ctx.strokeRect(zx + 0.75, bandY - 3.25, zw - 1.5, bandH + 6.5);
-    }
-    (rec.markers || []).forEach(function (m) { var x = Math.round(xOf(m.t)) + 0.5; ctx.strokeStyle = "#3d4f66"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, 2); ctx.lineTo(x, bandY - 1); ctx.stroke(); });
-    var px = Math.round(xOf(t));
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#5d6672"; ctx.lineWidth = 1;
-    ctx.fillRect(px - 5.5, bandY - 6.5, 11, bandH + 13); ctx.strokeRect(px - 5.5, bandY - 6.5, 11, bandH + 13);
-    ctx.strokeStyle = "#c62828"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, bandY - 4); ctx.lineTo(px, bandY + bandH + 4); ctx.stroke();
-    canvas._map = { padL: padL, padR: padR, pw: pw, w: w, h: h };
-  }
-  function timeFromTl(clientX) {
-    var canvas = $("tl-canvas"), r = canvas.getBoundingClientRect(), m = canvas._map;
-    if (!m || !rec) return 0;
-    var x = (clientX - r.left) / (r.width || 1) * m.w;
-    return clampT((x - m.padL) / (m.pw || 1) * rec.dur);
-  }
-  function renderClock() {
-    $("clock").innerHTML = "<b>" + pt(t, true) + "</b> / " + pt(rec ? rec.dur : 0, true);
-    setTxt($("sb-pos"), pt(t, true));
-    var sg = segAt(t); setTxt($("sb-sec"), sg ? sg.name : "—");
-  }
-  function renderAll() {
-    if (!rec) return;
-    var s = recAt(t);
-    renderClock();
-    renderValues(s);
-    drawTimeline();
-    if (view === "replay") { markEvents(); drawCharts(); }
-    else drawOverview();
-  }
-
-  /* ---------- interactions ---------- */
-  on($("btn-open"), "click", function () { fileInput.click(); });
-  on($("btn-open-main"), "click", function () { fileInput.click(); });
-  on($("btn-example"), "click", openExample);
-  on($("btn-example-main"), "click", openExample);
-  on(fileInput, "change", function () { if (fileInput.files && fileInput.files[0]) openFile(fileInput.files[0]); fileInput.value = ""; });
-  on($("btn-play"), "click", startPlay);
-  on($("btn-pause"), "click", stopPlay);
-  on($("btn-first"), "click", function () { seek(0, true); });
-  on($("btn-last"), "click", function () { seek(rec.dur, true); });
-  on($("btn-stepb"), "click", function () { seek(t - 2, true); });
-  on($("btn-stepf"), "click", function () { seek(t + 2, true); });
-  on($("speed"), "change", function () { setSpeed(+$("speed").value); });
-  on($("follow"), "change", function () { follow = $("follow").checked; if (follow && rec && (t < v0 || t > v1)) { keepPlayheadVisible(); renderAll(); } });
-  on($("z-in"), "click", function () { if (rec) zoomAt(t >= v0 && t <= v1 ? t : (v0 + v1) / 2, 1 / 1.6); });
-  on($("z-out"), "click", function () { if (rec) zoomAt(t >= v0 && t <= v1 ? t : (v0 + v1) / 2, 1.6); });
-  on($("z-all"), "click", function () { if (rec) resetZoom(); });
-  on($("btn-help"), "click", function () { $("help").hidden = !$("help").hidden; $("btn-help").classList.toggle("on", !$("help").hidden); });
-  on($("btn-watch"), "click", function () { selectSeg(selected, true, true); });
-  document.querySelectorAll("#tabs [data-view]").forEach(function (b) { on(b, "click", function () { setView(b.getAttribute("data-view")); }); });
-  on($("segtab"), "click", function (e) { var r = e.target.closest("tr[data-i]"); if (r) selectSeg(+r.getAttribute("data-i"), true, false); });
-  on($("segtab"), "dblclick", function (e) { var r = e.target.closest("tr[data-i]"); if (r) selectSeg(+r.getAttribute("data-i"), true, true); });
-  on($("events"), "click", function (e) { var r = e.target.closest("tr[data-e]"); if (r) seek(analysis.events[+r.getAttribute("data-e")].t, true); });
-  on($("ov-flags"), "click", function (e) { var m = e.target.closest("[data-t]"); if (m) seek(+m.getAttribute("data-t"), true); });
-
-  // overview: click or drag anywhere on the drive lanes moves the playhead
-  var ovDrag = false;
-  function ovTime(clientX) { var r = $("ov-segs").getBoundingClientRect(); return clampT((clientX - r.left) / (r.width || 1) * rec.dur); }
-  ["ov-segs", "ov-rpm", "ov-kl", "ov-codes"].forEach(function (id) {
-    var el = id === "ov-rpm" || id === "ov-kl" ? $(id).parentElement : $(id);
-    on(el, "pointerdown", function (e) { if (!rec || e.button) return; el.setPointerCapture(e.pointerId); ovDrag = true; seek(ovTime(e.clientX), true); });
-    on(el, "pointermove", function (e) { if (ovDrag && rec) seek(ovTime(e.clientX), true); });
-    on(el, "pointerup", function () { ovDrag = false; });
-    on(el, "pointercancel", function () { ovDrag = false; });
-  });
-
-  // drag and drop
-  var dragCount = 0;
-  function isFileDrag(e) {
-    var dt = e.dataTransfer;
-    if (!dt) return false;
-    if (dt.types && (dt.types.indexOf ? dt.types.indexOf("Files") !== -1 : dt.types.contains("Files"))) return true;
-    return dt.files && dt.files.length;
-  }
-  on(window, "dragenter", function (e) { if (!isFileDrag(e)) return; e.preventDefault(); dragCount++; $("drop-overlay").hidden = false; $("welcome-drop").classList.add("over"); });
-  on(window, "dragover", function (e) { if (isFileDrag(e)) e.preventDefault(); });
-  on(window, "dragleave", function (e) {
-    if (!isFileDrag(e) && dragCount === 0) return;
-    dragCount = Math.max(0, dragCount - 1);
-    if (!dragCount) { $("drop-overlay").hidden = true; $("welcome-drop").classList.remove("over"); }
-  });
-  on(window, "drop", function (e) {
-    e.preventDefault(); dragCount = 0;
-    $("drop-overlay").hidden = true; $("welcome-drop").classList.remove("over");
-    var fl = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (fl) openFile(fl);
-  });
-
-  // timeline pointer
-  var tlMode = null, tlStartX = 0, tlV0 = 0, tlV1 = 0;
-  function nearPlayhead(clientX) {
-    var canvas = $("tl-canvas"), r = canvas.getBoundingClientRect(), m = canvas._map;
-    if (!m || !rec) return false;
-    var x = (clientX - r.left) / (r.width || 1) * m.w;
-    return Math.abs(x - (m.padL + t / rec.dur * m.pw)) < 8;
-  }
-  on($("timeline"), "pointerdown", function (e) {
-    if (!rec || e.button) return;
-    $("timeline").setPointerCapture(e.pointerId);
-    var tt = timeFromTl(e.clientX);
-    if (nearPlayhead(e.clientX) || e.shiftKey) { tlMode = "scrub"; seek(tt, true); }
-    else if (v1 - v0 < rec.dur - 0.05 && tt >= v0 && tt <= v1) { tlMode = "pan"; tlStartX = e.clientX; tlV0 = v0; tlV1 = v1; }
-    else { tlMode = "scrub"; seek(tt, true); }
-  });
-  on($("timeline"), "pointermove", function (e) {
-    if (!tlMode || !rec) return;
-    if (tlMode === "scrub") seek(timeFromTl(e.clientX), true);
-    else {
-      var r = $("tl-canvas").getBoundingClientRect(), dt = (e.clientX - tlStartX) / (r.width || 1) * rec.dur;
-      setViewWindow(tlV0 + dt, tlV1 + dt); renderAll();
-    }
-  });
-  on($("timeline"), "pointerup", function () { tlMode = null; });
-  on($("timeline"), "pointercancel", function () { tlMode = null; });
-  on($("timeline"), "dblclick", function (e) { e.preventDefault(); if (rec) resetZoom(); });
-  on($("timeline"), "wheel", function (e) { if (!rec) return; e.preventDefault(); zoomAt(timeFromTl(e.clientX), e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
-
-  // replay charts: wheel zooms, click or drag moves the playhead, shift-drag pans, double-click shows all
-  function bindPlot(canvas) {
-    var mode = null, startX = 0, startV0 = 0, startV1 = 0;
-    on(canvas, "wheel", function (e) {
-      if (!rec) return;
-      e.preventDefault();
-      var time = PBChart.timeAt(canvas, e.clientX);
-      if (!Number.isFinite(time)) time = t;
-      zoomAt(time, e.deltaY > 0 ? 1.15 : 1 / 1.15);
-    }, { passive: false });
-    on(canvas, "pointerdown", function (e) {
-      if (!rec || e.button) return;
-      canvas.setPointerCapture(e.pointerId);
-      if (!e.shiftKey) { mode = "scrub"; var tt = PBChart.timeAt(canvas, e.clientX); if (Number.isFinite(tt)) seek(tt, true); }
-      else { mode = "pan"; startX = e.clientX; startV0 = v0; startV1 = v1; }
-    });
-    on(canvas, "pointermove", function (e) {
-      if (!mode || !rec) return;
-      if (mode === "scrub") { var tt = PBChart.timeAt(canvas, e.clientX); if (Number.isFinite(tt)) seek(tt, true); }
+  function buildExample() {
+    var samples = [], marks = [{ t: 6000, n: "M1", l: "" }], i, t, rpm, duty, adv, run, spd, acc, cor;
+    for (i = 0; i <= 200; i++) {
+      t = i * 100;
+      rpm = 0; duty = 48; adv = 0; run = false; spd = 0; acc = 0; cor = 0;
+      if (t < 2000) { rpm = 0; duty = 70; }
+      else if (t < 4000) { var u = (t - 2000) / 2000; rpm = 180 + u * 700; duty = 42; spd = 0; }
       else {
-        var r = canvas.getBoundingClientRect(), dt = -(e.clientX - startX) / (r.width || 1) * (startV1 - startV0);
-        setViewWindow(startV0 + dt, startV1 + dt); renderAll();
+        run = true; var u2 = (t - 4000) / 11000;
+        rpm = 1600 + Math.sin(u2 * 6) * 500 + u2 * 600;
+        duty = 38 + Math.sin(u2 * 8) * 8;
+        adv = 12 + u2 * 14;
+        spd = Math.max(0, u2 * 62);
+        acc = Math.sin(u2 * 5) * 0.25;
+        cor = Math.sin(u2 * 3 + 1) * 0.18;
       }
-    });
-    on(canvas, "pointerup", function () { mode = null; });
-    on(canvas, "pointercancel", function () { mode = null; });
-    on(canvas, "dblclick", function (e) { e.preventDefault(); if (rec) resetZoom(); });
-  }
-  ["c-rpm", "c-duty", "c-adv", "c-kl", "c-spk"].forEach(function (id) { bindPlot($(id)); });
-
-  on(window, "keydown", function (e) {
-    if (!rec) return;
-    var tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.code === "Space") { e.preventDefault(); togglePlay(); }
-    else if (e.code === "ArrowLeft") { e.preventDefault(); seek(t - (e.shiftKey ? 2 : 0.25), true); }
-    else if (e.code === "ArrowRight") { e.preventDefault(); seek(t + (e.shiftKey ? 2 : 0.25), true); }
-    else if (e.code === "Home") { e.preventDefault(); seek(0, true); }
-    else if (e.code === "End") { e.preventDefault(); seek(rec.dur, true); }
-    else if (e.key === "1") setView("story");
-    else if (e.key === "2") setView("replay");
-  });
-  on(window, "resize", function () { if (rec) { buildAxis(); renderAll(); } });
-  syncPlayButtons();
-
-  /* ---------- test / deep-link hooks (same as the original playback page) ---------- */
-  function bootFromQuery() {
-    var q = new URLSearchParams(location.search);
-    var src = q.get("src") || q.get("file"), viewQ = q.get("view"), tQ = q.get("t");
-    function finish() { if (viewQ) setView(viewQ === "summary" ? "story" : viewQ); if (tQ != null && rec) seek(+tQ, true); }
-    if (q.get("example") === "1" || q.get("load") === "example") { openExample(); finish(); return Promise.resolve(); }
-    if (src) {
-      return fetch(src).then(function (r) { if (!r.ok) throw new Error("fetch " + r.status); return r.text(); })
-        .then(function (text) { openText(text, src.split("/").pop().replace(/\.csv$/i, "")); finish(); })
-        .catch(function (err) { toast("Could not open that recording."); console.warn(err); window.__pbErrors.push(String(err && err.message || err)); });
+      var code = t < 2000 ? 70 : (t >= 4000 && t < 7000 ? 50 : 255);
+      var flags = (t >= 2000 && t < 3500 ? 0 : FLAG_ADV_VALID);
+      if (t < 500) flags = FLAG_ADV_VALID;
+      samples.push({
+        t: t, dh: 100 - duty, dl: duty, rpm: rpm, adv: adv, fl: flags, flagsKnown: true, code: code,
+        sp: run ? 1 : 0, spf: run ? (SP_FRESH | 2 | 4) : 0,
+        bv: run ? 32 : NaN, bms: run ? 1.6 : NaN, dw: run ? 4.2 : NaN, pk: run ? 210 : NaN, cnt: run ? 1000 + i : NaN,
+        k15: 13.4, k30: t < 4000 ? 12.1 : 13.7, spd: spd, glon: acc, glat: cor
+      });
     }
-    return Promise.resolve();
+    return blank(samples, { name: "Example recording", fmt: 2, startMs: Date.now() - 20000, marks: marks, example: true, cyl: 4 });
   }
-  window.__pb = {
-    loadExample: openExample, loadText: openText, setView: setView,
-    seek: function (x) { seek(x, true); }, play: startPlay, pause: stopPlay,
-    zoom: function (a, b) { setViewWindow(a, b); renderAll(); },
-    get state() { return rec ? { n: rec.n, dur: rec.dur, t: t, view: view, segs: analysis ? analysis.segments.length : 0, events: analysis ? analysis.events.length : 0, format: rec.format, hasSpark: rec.hasSpark, name: rec.name, v0: v0, v1: v1, playing: playing } : null; }
-  };
-  function publishReport() {
-    var el = document.getElementById("__report");
-    if (!el) { el = document.createElement("pre"); el.id = "__report"; el.hidden = true; document.body.appendChild(el); }
-    el.textContent = JSON.stringify({ errors: window.__pbErrors || [], state: window.__pb ? window.__pb.state : null, ready: !!(window.__pb && window.__pb.state) });
-    document.documentElement.setAttribute("data-pb-ready", el.textContent ? "1" : "0");
+
+  function init() {
+    buildGauges(); buildLegends(); buildMv();
+    $("codes").innerHTML = CODES.map(function (k) {
+      return '<button type="button" class="cd" data-c="' + k.id + '"><span class="id"><span class="led"></span>' + k.id + '</span><span style="min-width:0"><span class="t">' + esc(k.tag) + '</span><span class="xx">' + esc(k.txt.split(". ")[0]) + '</span></span><span class="s">Not seen</span></button>';
+    }).join("");
+    $("checks").innerHTML = SYS.map(function (s) { return '<tr data-s="' + s.id + '"><td>' + esc(s.tag) + '</td><td class="state"></td></tr>'; }).join("");
+    goPage(1, false);
+    syncPlay();
+    Array.prototype.forEach.call($("win-seg").children, function (b) { b.classList.toggle("on", +b.getAttribute("data-w") === WIN); });
+    function pick() { $("file").click(); }
+    $("btn-open").addEventListener("click", pick);
+    $("btn-open-main").addEventListener("click", pick);
+    $("file").addEventListener("change", function () { var f = $("file").files && $("file").files[0]; $("file").value = ""; if (f) openFile(f); });
+    $("btn-example").addEventListener("click", function () { var r = buildExample(); if (r.ok) loadRec(r.rec); });
+    $("pb-close").addEventListener("click", closeRec);
+    $("pb-play").addEventListener("click", function () {
+      if (!PB) return;
+      if (!PB.playing && PB.cur >= PB.dur) PB.cur = 0;
+      PB.playing = !PB.playing; PB.lastTick = 0; PB.dirty = true; syncPlay();
+    });
+    $("pb-speed").addEventListener("change", function () { if (PB) PB.speed = +this.value || 1; });
+    var pos = $("pb-pos");
+    pos.addEventListener("input", function () { if (!PB) return; pos._drag = true; PB.cur = +pos.value / 1000 * PB.dur; PB.mm = null; PB.dirty = true; paint(); updateTransport(); });
+    pos.addEventListener("change", function () { pos._drag = false; });
+    pos.addEventListener("pointerup", function () { pos._drag = false; });
+    $("seg-cyl").addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b || !PB) return; applyCyl(+b.getAttribute("data-v")); paint(); });
+    $("win-seg").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-w]"); if (!b) return;
+      WIN = +b.getAttribute("data-w");
+      Array.prototype.forEach.call($("win-seg").children, function (x) { x.classList.toggle("on", x === b); });
+      if (PB) PB.dirty = true;
+    });
+    $("mm-reset").addEventListener("click", function () { if (!PB) return; PB.mmStart = pbIndex(); PB.mm = null; PB.dirty = true; paint(); });
+    $("mv").addEventListener("click", function (e) {
+      var tr = e.target.closest && e.target.closest("tr[data-k]");
+      if (tr && tr.getAttribute("data-k") === "gpk" && PB) { PB.mmStart = pbIndex(); PB.mm = null; PB.dirty = true; paint(); return; }
+      if (layout() !== "phone" || !tr) return;
+      var open = $("mv").querySelector("tr.open");
+      if (open) open.classList.remove("open");
+      if (tr !== open) tr.classList.add("open");
+    });
+    $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-p]"); if (b) goPage(+b.getAttribute("data-p"), true); });
+    $("dot-i").addEventListener("click", function (e) { var i = e.target.closest && e.target.closest("i[data-p]"); if (i) goPage(+i.getAttribute("data-p"), true); });
+    $("dot-l").addEventListener("click", function () { goPage(PAGE - 1, true); });
+    $("dot-r").addEventListener("click", function () { goPage(PAGE + 1, true); });
+    $("fstrip").addEventListener("click", function () { if ($("fstrip")._code) SEL = $("fstrip")._code; goPage(3, true); if (PB) { PB.dirty = true; paint(); } });
+    $("codes").addEventListener("click", function (e) { var b = e.target.closest(".cd"); if (!b || !PB) return; var id = b.getAttribute("data-c"); SEL = SEL === id ? null : id; PB.dirty = true; paint(); });
+    $("checks").addEventListener("click", function (e) { var tr = e.target.closest("tr[data-s]"); if (!tr || !PB) return; var id = tr.getAttribute("data-s"); SEL = SEL === id ? null : id; PB.dirty = true; paint(); });
+    $("msg-x").addEventListener("click", function () { showMsg(""); });
+    document.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName;
+      if (!PB || tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if ((e.key === " " || e.code === "Space") && (tag === "BUTTON" || (e.target.closest && e.target.closest("button,a")))) return;
+      if (e.key === " " || e.code === "Space") { e.preventDefault(); $("pb-play").click(); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        var step = e.shiftKey ? 2 : 0.25;
+        PB.cur = clamp(PB.cur + (e.key === "ArrowRight" ? step : -step), 0, PB.dur);
+        PB.mm = null; PB.dirty = true; paint(); updateTransport();
+      } else if (e.key === "Home") { PB.cur = 0; PB.mm = null; PB.dirty = true; paint(); updateTransport(); }
+      else if (e.key === "End") { PB.cur = PB.dur; PB.playing = false; PB.mm = null; PB.dirty = true; paint(); updateTransport(); }
+      else if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") goPage(+e.key - 1, true);
+    });
+    window.addEventListener("resize", function () {
+      var w = innerWidth, h = innerHeight, n = Math.min(w, h), f = window.matchMedia && matchMedia("(pointer:fine)").matches;
+      document.documentElement.setAttribute("data-layout", w < 720 ? "phone" : n >= 600 ? "tablet" : (f && h >= 460 ? "tablet" : "phone"));
+      orderGauges(); if (PB) PB.dirty = true;
+    });
+    var dragN = 0;
+    document.addEventListener("dragenter", function (e) { if (![].some.call(e.dataTransfer.types || [], function (t) { return t === "Files"; })) return; dragN++; $("drop").hidden = false; $("welcome-card").classList.add("over"); });
+    document.addEventListener("dragover", function (e) { if ([].some.call(e.dataTransfer.types || [], function (t) { return t === "Files"; })) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+    document.addEventListener("dragleave", function () { dragN = Math.max(0, dragN - 1); if (!dragN) { $("drop").hidden = true; $("welcome-card").classList.remove("over"); } });
+    document.addEventListener("drop", function (e) {
+      if (![].some.call(e.dataTransfer.types || [], function (t) { return t === "Files"; })) return;
+      e.preventDefault(); dragN = 0; $("drop").hidden = true; $("welcome-card").classList.remove("over");
+      var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) openFile(f);
+    });
+    raf = requestAnimationFrame(tick);
+    window.__pb = {
+      parseText: parseText, parseBin: parseBin, load: function (rec) { loadRec(rec); },
+      pause: function () { if (PB) { PB.playing = false; PB.lastTick = 0; PB.dirty = true; updateTransport(); paint(); } },
+      seek: function (sec) { if (!PB) return; PB.cur = clamp(+sec || 0, 0, PB.dur); PB.mm = null; PB.dirty = true; updateTransport(); paint(); },
+      sample: function () { return PB ? PB.rows[pbIndex()] : null; },
+      state: function () { return PB ? { cur: PB.cur, dur: PB.dur, i: pbIndex(), n: PB.n, fmt: PB.fmt, hasSpeed: PB.hasSpeed, hasMotion: PB.hasMotion, cyl: PB.cyl, playing: PB.playing, name: PB.name, marks: PB.marks.length, example: !!PB.example } : null; }
+    };
   }
-  Promise.resolve(bootFromQuery()).then(function () {
-    return new Promise(function (res) { requestAnimationFrame(function () { requestAnimationFrame(res); }); });
-  }).then(publishReport);
+  init();
 })();
 </script>
 </body>
